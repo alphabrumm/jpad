@@ -1660,6 +1660,7 @@ html.ipad-window-controls .jp-topbar { padding-left: 84px; }
 }
 @keyframes jp-cmt-blink { 50% { opacity: .25; box-shadow: 0 0 0 6px color-mix(in srgb, #2fbf5b 10%, transparent); } }
 .jp-problem.is-comment { border-left: 4px solid #2fbf5b; }
+.jp-problem.is-comment.is-seen { border-left-color: color-mix(in srgb, #2fbf5b 45%, transparent); }
 .jp-problem.is-comment .jp-problem-where::before { content: "💬 "; }
 .jp-bp-marker.is-inactive { background: transparent; border: 2px solid var(--syn-string); box-shadow: none; }
 .jp-editor .cm-line.jp-line-breakpoint { background: color-mix(in srgb, var(--syn-string) 11%, transparent); }

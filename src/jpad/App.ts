@@ -575,13 +575,13 @@ export class App {
 
         // ----- Ansichten -----
         this.root.querySelectorAll<HTMLElement>(".jp-bottomnav [data-view]").forEach(b => {
-            b.addEventListener("click", () => this.setView(<View>b.dataset.view));
+            b.addEventListener("click", () => { this.setView(<View>b.dataset.view); if (b.dataset.view == "problems") this.commentsShown(); });
             // Fokus im Editor lassen (sonst klappt die Bildschirmtastatur beim Ansichtswechsel zu)
             for (const ev of ["pointerdown", "mousedown"]) b.addEventListener(ev, e => e.preventDefault());
             b.addEventListener("touchend", e => { e.preventDefault(); b.click(); }, { passive: false });
         });
         this.root.querySelectorAll<HTMLElement>(".jp-side-switch [data-side]").forEach(b =>
-            b.addEventListener("click", () => this.setSideView(<any>b.dataset.side)));
+            b.addEventListener("click", () => { this.setSideView(<any>b.dataset.side); if (b.dataset.side == "problems") this.commentsShown(); }));
 
         // ----- Menü -----
         this.el.newProjectBtn.addEventListener("click", () => this.newProject());
@@ -915,13 +915,32 @@ export class App {
         const name = f.name.replace(/\.java$/, "").toLowerCase(), lines = this.editor.getLines();
         return this.pfComments.filter(c => c.file.toLowerCase() == name).map(c => ({ c, line: this.commentLine(c, lines) }));
     }
+    /** Gelesene Kommentare (je Einheit im Gerät gemerkt): kein blinkender Punkt mehr, in „Achtung“ bleiben sie stehen */
+    private seenKey() { return "jpad.kommentar.gelesen." + (this.pfTask ?? ""); }
+    private seenComments(): Set<string> {
+        try { return new Set(JSON.parse(localStorage.getItem(this.seenKey()) || "[]")); } catch (e) { return new Set(); }
+    }
+    private markCommentsSeen(ids: string[]) {
+        const s = this.seenComments(); let ch = false;
+        for (const id of ids) if (id && !s.has(id)) { s.add(id); ch = true; }
+        if (!ch) return;
+        // nur noch vorhandene Kommentare merken
+        const keep = [...s].filter(id => this.pfComments.some(c => c.id == id));
+        try { localStorage.setItem(this.seenKey(), JSON.stringify(keep)); } catch (e) { }
+        this.refreshCommentMarks();
+        this.renderProblems();
+    }
+    /** „Achtung“ von Hand geöffnet: Die Kommentare stehen dort ganz oben – damit sind sie gelesen */
+    private commentsShown() { if (this.pfComments.length && !this.pfObserve) this.markCommentsSeen(this.pfComments.map(c => c.id)); }
     private refreshCommentMarks() {
         if (!this.editor) return;
-        this.editor.setCommentLines(this.commentsOfActive().map(x => x.line));
+        const seen = this.seenComments();
+        this.editor.setCommentLines(this.commentsOfActive().filter(x => !seen.has(x.c.id)).map(x => x.line));
     }
     private showCommentsAt(line: number) {
         const hits = this.commentsOfActive().filter(x => x.line == line);
         if (!hits.length) return;
+        if (!this.pfObserve) this.markCommentsSeen(hits.map(x => x.c.id));   // angezeigt → Punkt verschwindet
         this.dialogs.sheet("Kommentar deiner Lehrkraft", hits.map(x => `<p class="jp-cmt-text">${escapeHtml(x.c.text).replace(/\n/g, "<br>")}</p>`).join(""));
     }
     private setComments(list: any) {
@@ -1390,11 +1409,12 @@ export class App {
         for (const c of this.pfComments) {
             const file = this.main.getFiles().find(f => f.name.replace(/\.java$/, "").toLowerCase() == c.file.toLowerCase());
             const b = document.createElement("button");
-            b.className = "jp-problem is-comment";
+            b.className = "jp-problem is-comment" + (this.seenComments().has(c.id) ? " is-seen" : "");
             const line = file ? this.commentLine(c, file.getText().split("\n")) : c.line;
             b.innerHTML = `<span class="jp-problem-where">Kommentar deiner Lehrkraft · ${escapeHtml(c.file)}, Zeile ${line}</span>
                 <span class="jp-problem-msg">${escapeHtml(c.text).replace(/\n/g, "<br>")}</span>`;
             b.addEventListener("click", () => {
+                if (!this.pfObserve) this.markCommentsSeen([c.id]);
                 if (!file) return;
                 this.main.setFileActive(file);
                 this.setView("code");
@@ -1422,7 +1442,7 @@ export class App {
         }
         this.errorCount = count;
         for (const badge of [this.el.navBadge, this.el.sideBadge]) {
-            const n = count + this.pfComments.length;
+            const seen = this.seenComments(), n = count + this.pfComments.filter(c => !seen.has(c.id)).length;   // nur ungelesene Kommentare zählen
             badge.textContent = n > 0 ? String(n) : "";
             badge.hidden = n == 0;
         }
