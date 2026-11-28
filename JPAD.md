@@ -67,6 +67,10 @@ Bedienung und Gestaltung.
   = Kommentare der Lehrkraft (blinkender grüner Kreis in der Haltepunkt-Spalte, antippen zeigt den Text; oben unter „Probleme“; `snip` =
   Zeilentext zum Wiederfinden verschobener Zeilen; auch als `comments` in `load`), `{action:"cursor", req}` → `{action:"cursor", req, file,
   line, text}` (Zeile für einen neuen Kommentar). `load.lockText`: schon beim Laden gesperrt.
+- **Lernumgebung bauen `?pfapp=autor`** (Probe, „JPad-Lernumgebung“): wie Unterricht, aber Lehrkraft-Modus (gelber Stift, Menü
+  „Lernpfad-Editor“). `load.lernpfadDoc` (PathFinder-Dokument, z. B. von der KI) öffnet sofort den Lernpfad-Editor damit. `state` trägt
+  zusätzlich `lernpfadHtml` und `lernpfadTitle`, sobald sich der Lernpfad ändert (Editor „Fertig“). `flush` holt bei offenem Editor erst
+  dessen Stand (`pf-build` an den Editor → `jpad-set-lernpfad` mit `keepOpen`), der Editor bleibt offen.
 - **PathFinder-Kopien der Lernpfade** (`learn/…/Lernpfad-*-PathFinder.html`, `learn/10/JPad-*-PathFinder.json`): sehen
   genauso aus wie die Originale, enthalten aber das PathFinder-Dokument und lassen sich mit dem gelben Stift bearbeiten
   (Texte, Aufgaben, Quizfragen, Code; Labore und Animationen bleiben HTML). Die Originale bleiben unverändert.
