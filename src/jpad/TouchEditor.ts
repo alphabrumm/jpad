@@ -386,12 +386,20 @@ export class TouchEditor {
     private readOnlyCompartment = new Compartment();
     /** JPadBlox: Editor ist „geparkt“ (unsichtbar, behält aber den Fokus, damit die Bildschirmtastatur offen bleibt) */
     private parked = false;
+    /** Gesperrt (z. B. Live-Ansicht der Lehrkraft in Probe): nur lesen */
+    private locked = false;
 
     /** Parken: keine Eingaben annehmen, solange der Editor nicht zu sehen ist */
     setParked(on: boolean) {
         if (this.parked == on) return;
         this.parked = on;
-        this.view.dispatch({ effects: this.readOnlyCompartment.reconfigure(EditorState.readOnly.of(on || !!this.file?.readOnly)) });
+        this.view.dispatch({ effects: this.readOnlyCompartment.reconfigure(EditorState.readOnly.of(on || this.locked || !!this.file?.readOnly)) });
+    }
+
+    setLocked(on: boolean) {
+        if (this.locked == on) return;
+        this.locked = on;
+        this.view.dispatch({ effects: this.readOnlyCompartment.reconfigure(EditorState.readOnly.of(on || this.parked || !!this.file?.readOnly)) });
     }
     private extensions: Extension[];
 
@@ -597,7 +605,7 @@ export class TouchEditor {
         this.file = file;
         this.applyingFromModel = true;
         this.view.setState(state);
-        this.view.dispatch({ effects: this.readOnlyCompartment.reconfigure(EditorState.readOnly.of(!!file.readOnly || this.parked)) });
+        this.view.dispatch({ effects: this.readOnlyCompartment.reconfigure(EditorState.readOnly.of(!!file.readOnly || this.parked || this.locked)) });
         this.applyingFromModel = false;
         // Markier-Modus: nach einem Dateiwechsel pulsiert nichts Altes; beim Festlegen beginnt es bei der Cursorzeile
         if (this.marking && this.markPhase == "select") this.resetMarkToCursor();

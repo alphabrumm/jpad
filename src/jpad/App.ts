@@ -128,6 +128,11 @@ export class App {
 
     /** Prüfungsmodus (?pfapp): JPad läuft in einer Prüfung (Probe/PathFinder), siehe startPfApp() */
     pfApp = false;
+    /** Unterricht (?pfapp=unterricht, Modul Unterricht in Probe): wie der Prüfungsmodus, aber mit Lernpfad, Glühbirne und Cheat Sheet */
+    pfLearn = false;
+    /** Live-Ansicht der Lehrkraft: Editor gesperrt, Dateien kommen laufend per „files“ */
+    private pfObserve = false;
+    private pfLinked = new Map<string, Promise<{ files: { name: string, text: string }[], lernpfadHtml?: string, spritesheetBase64?: string }>>();
     private pfTask: string | null = null;
     private pfReadonly = false;
     private pfOrigin: string | null = null;
@@ -155,12 +160,13 @@ export class App {
         const startParams = new URLSearchParams(location.search);
         // Prüfungsmodus: nur eingebettet (iframe) – eigenes, verstecktes Arbeitsprojekt, der Stand kommt von der Prüfung
         this.pfApp = startParams.has("pfapp") && window.parent !== window;
+        this.pfLearn = this.pfApp && startParams.get("pfapp") == "unterricht";
         let pfBefore: string | null = null;
         if (this.pfApp) {
             pfBefore = this.store.getCurrentId();
             let p = this.store.list().find(x => x.source == "pfapp");
             if (!p) {
-                p = this.store.createInfo("Prüfung");
+                p = this.store.createInfo(this.pfLearn ? "Unterricht" : "Prüfung");
                 this.store.update(p.id, { source: "pfapp" });
                 await this.store.writeFiles(p.id, STARTER_FILES);
             }
@@ -1392,7 +1398,7 @@ export class App {
         this.el.jcodeBadge.hidden = !code;
         this.el.jcodeBadge.innerHTML = code ? `<span>JCode</span> <b>${code}</b>` : "";
         if (this.pfApp) {
-            this.el.projectState.textContent = this.pfReadonly ? "nur ansehen – Änderungen werden nicht gespeichert" : "Prüfung – wird automatisch gespeichert";
+            this.el.projectState.textContent = this.pfObserve ? "Live-Ansicht – aktualisiert sich von selbst" : this.pfReadonly ? "nur ansehen – Änderungen werden nicht gespeichert" : this.pfLearn ? "Unterricht – wird automatisch gespeichert" : "Prüfung – wird automatisch gespeichert";
             this.root.classList.remove("is-unsaved");
             this.alignBulbSoon();
             return;
@@ -1629,6 +1635,8 @@ export class App {
     }
 
     private lernpfadStateKey() {
+        // Probe: ein Arbeitsprojekt für alle Einheiten – Fortschritt des Lernpfads deshalb je Einheit
+        if (this.pfApp) return "jpad.lernpfad.pf." + (this.pfTask ?? "");
         return "jpad.lernpfad." + this.project.id;
     }
 
@@ -1805,7 +1813,7 @@ export class App {
 
     /** Java Cheat Sheet (public/hilfe/CheatSheet-Java.html) als großes Fenster über JPad – nicht im Prüfungsmodus */
     openCheatSheet() {
-        if (this.pfApp) return;
+        if (this.pfApp && !this.pfLearn) return;
         let ov = this.root.querySelector<HTMLElement>(".jp-cheat");
         if (!ov) {
             ov = document.createElement("div");
@@ -1830,6 +1838,8 @@ export class App {
         this.root.querySelectorAll(".jp-drawer-body > h2").forEach(h => { if (h.textContent == "Projekte") h.remove(); });
         this.root.querySelectorAll(".jp-drawer-body .jp-menu-actions").forEach(g => { if (!g.querySelector("button")) g.remove(); });
         this.el.projectBtn.setAttribute("disabled", "");
+        window.addEventListener("message", ev => this.onPfMessage(ev));
+        if (this.pfLearn) { this.startPfCommon(); return; }   // Unterricht: Glühbirne, Cheat Sheet und Lernpfad bleiben
         // Keine Hilfen, die in einer Prüfung nicht erlaubt sind: Glühbirne (mit Cheat Sheet) und Hinweise durch langes Drücken.
         // Die Bausteine mit ihren Dialogen bleiben.
         this.tips.disabled = true;
@@ -1843,7 +1853,10 @@ export class App {
             if (t.hasAttribute("title")) { t.title = "Aufgabe"; t.setAttribute("aria-label", "Aufgabe"); }
             const s = t.querySelector("span"); if (s) s.textContent = "Aufgabe";
         });
-        window.addEventListener("message", ev => this.onPfMessage(ev));
+        this.startPfCommon();
+    }
+
+    private startPfCommon() {
         /*
          * Fokus: Die Prüfung blendet JPad beim Schließen nur aus. Hatte der Editor dabei den Fokus, blieb er im
          * ausgeblendeten Fenster „hängen“ – beim nächsten Öffnen nahm Safari (iPad) ein Antippen dann nicht mehr als
@@ -1863,7 +1876,7 @@ export class App {
         this.editor.view.dom.addEventListener("touchstart", unstick, { capture: true, passive: true });
         this.editor.view.dom.addEventListener("mousedown", unstick, true);
         this.onProgramEnd = (output, error) => { if (this.pfTask != null) this.pfSend({ run: { output, error } }); };
-        const ready = () => { try { window.parent.postMessage({ type: "pf-app", action: "ready", app: "jpad", v: 1 }, "*"); } catch (e) { } };
+        const ready = () => { try { window.parent.postMessage({ type: "pf-app", action: "ready", app: "jpad", v: 1, ...(this.pfLearn ? { unterricht: 1 } : {}) }, "*"); } catch (e) { } };
         ready();
         this.pfReadyTimer = setInterval(() => { if (this.pfTask == null) ready(); else clearInterval(this.pfReadyTimer); }, 1000);
         // Sicherheitsnetz: auch Änderungen ohne markModified (neue Datei, Umbenennen) kommen an
@@ -1916,7 +1929,62 @@ export class App {
             this.pfSend({ req: String(d.req ?? "") });
         } else if (d.action == "stop") {
             this.pfStop();
+        } else if (d.action == "files" && this.pfReadonly && String(d.task ?? "") == this.pfTask) {
+            this.pfUpdateFiles(d.files);
         }
+    }
+
+    /** Live-Ansicht: neuen Stand des Schülers übernehmen, ohne die Ansicht neu aufzubauen (geänderte Stellen werden ersetzt) */
+    private pfUpdateFiles(raw: any) {
+        if (!Array.isArray(raw)) return;
+        const files = this.pfCleanFiles(raw); if (files.length == 0) return;
+        const keep = new Set<GUIFile>();
+        let added = false;
+        for (const w of files) {
+            const name = w.name + ".java";
+            let f = this.main.getFiles().find(x => !keep.has(x) && x.name.toLowerCase() == name.toLowerCase());
+            if (f) { if (f.getText() != w.text) f.setText(w.text); }
+            else { f = this.main.createFile(name, w.text); added = true; }
+            keep.add(f);
+        }
+        let removed = false;
+        for (const f of this.main.getFiles().slice()) if (!keep.has(f)) {
+            if (this.main.getActiveFile() == f) { const n = [...keep][0]; if (n) this.main.setFileActive(n); }
+            this.editor.forgetFile(f); this.main.deleteFile(f); removed = true;
+        }
+        this.main.getCompiler().setFiles(this.main.getFiles());
+        this.main.getCompiler().triggerCompile();
+        if (added || removed) this.renderFileTabs();
+    }
+
+    private pfCleanFiles(raw: any[]) {
+        return raw.slice(0, 40).map((f: any) => ({ name: String(f?.name ?? "").replace(/\.java$/i, "").replace(/[^\wÄÖÜäöüß]+/g, "") || "Hauptprogramm", text: String(f?.text ?? "") }));
+    }
+
+    /** Unterricht: Projekt hinter einem JCode bzw. mitgeschickte Projektdatei (Startcode, Lernpfad, eigene Sprites) – einmal je Tab geladen */
+    private pfLinkedProject(d: any) {
+        const jcode = typeof d.jcode == "string" ? d.jcode.toUpperCase().replace(/[^0-9A-Z]/g, "").slice(0, 5) : "";
+        const key = jcode ? "j:" + jcode : d.project ? "p:" + String(d.projectKey ?? JSON.stringify(d.project).length) : "";
+        if (!key) return null;
+        let pr = this.pfLinked.get(key);
+        if (!pr) {
+            pr = (async () => {
+                if (d.project && !jcode) {
+                    const p = ProjectStore.parseImport(typeof d.project == "string" ? d.project : JSON.stringify(d.project), "Projekt.json");
+                    return { files: p.files.map(f => ({ name: f.name.replace(/\.java$/, ""), text: f.text })), lernpfadHtml: p.lernpfadHtml, spritesheetBase64: p.spritesheetBase64 };
+                }
+                const { resolveJCode } = await import("./JCode.js");
+                const r = await resolveJCode(jcode);
+                if (!r.path) throw new Error(r.error || `Zum JCode „${jcode}“ gibt es kein Projekt.`);
+                const { loadLinkedProject } = await import("./Lernpfad.js");
+                const abs = new URL(r.path, location.href).href, json = /\.json([?#]|$)/i.test(abs);
+                const l = await loadLinkedProject(json ? abs : null, json ? null : abs);
+                return { files: l.files.map(f => ({ name: f.name.replace(/\.java$/, ""), text: f.text })), lernpfadHtml: l.lernpfadHtml, spritesheetBase64: l.spritesheetBase64 };
+            })();
+            pr.catch(() => this.pfLinked.delete(key));
+            this.pfLinked.set(key, pr);
+        }
+        return pr;
     }
 
     private pfStop() {
@@ -1925,15 +1993,27 @@ export class App {
     }
 
     /** Aufgabe laden: Dateien der Prüfung übernehmen (gleichnamige Dateien werden ersetzt, übrige entfernt) */
-    private pfLoad(d: any) {
+    private async pfLoad(d: any) {
         this.pfStop();
         this.pfReleaseFocus();
         this.pfLoading = true;
+        // Unterricht: Startcode, Lernpfad und Sprites aus dem JCode bzw. der Projektdatei; ein gespeicherter Stand geht vor
+        let linked: { files: { name: string, text: string }[], lernpfadHtml?: string, spritesheetBase64?: string } | null = null;
+        if (this.pfLearn) {
+            const pr = this.pfLinkedProject(d);
+            if (pr) {
+                try { linked = await pr; }
+                catch (e: any) { this.toast(e?.message || String(e), "warning", 6000); }
+            }
+            try { await this.applyUserSprites(linked?.spritesheetBase64 ? base64ToBytes(linked.spritesheetBase64) : null); } catch (e) { }
+        }
         try {
             this.pfTask = String(d.task ?? "");
-            this.pfReadonly = !!d.readonly;
-            let files: { name: string, text: string }[] = (Array.isArray(d.files) ? d.files : []).slice(0, 40)
-                .map((f: any) => ({ name: String(f?.name ?? "").replace(/\.java$/i, "").replace(/[^\wÄÖÜäöüß]+/g, "") || "Hauptprogramm", text: String(f?.text ?? "") }));
+            this.pfReadonly = !!d.readonly || !!d.observe;
+            this.pfObserve = this.pfLearn && !!d.observe;
+            this.editor.setLocked(this.pfObserve);
+            let files: { name: string, text: string }[] = this.pfCleanFiles(Array.isArray(d.files) ? d.files : []);
+            if (files.length == 0 && linked?.files.length) files = this.pfCleanFiles(linked.files);
             if (files.length == 0) files = [{ name: "Hauptprogramm", text: "" }];
             const keep = new Set<GUIFile>();
             let first: GUIFile | undefined;
@@ -1955,14 +2035,15 @@ export class App {
             this.renderProjectTitle();
             this.setView("code");
             // Aufgabenstellung im Reiter „Aufgabe“ (nicht gespeichert, kommt bei jedem Öffnen neu von der Prüfung)
-            const info = d.info && typeof d.info.html == "string" && d.info.html.length < 4e6 ? d.info.html : null;
+            const info = d.info && typeof d.info.html == "string" && d.info.html.length < 4e6 ? d.info.html : linked?.lernpfadHtml ?? null;
             this.showLernpfad(info);
-            if (info) this.setSideView("lernpfad");
+            if (info) { this.setSideView("lernpfad"); if (linked?.lernpfadHtml && !this.pfObserve) this.showLernpfadLayout(); }
             this.pfLast = JSON.stringify(this.pfFiles());
         } finally {
             setTimeout(() => { this.pfLoading = false; }, 300);
         }
-        if (this.pfReadonly) this.toast("Nur ansehen: Du kannst den Code ausführen, Änderungen werden nicht gespeichert.", "info", 4000);
+        if (this.pfObserve) this.toast("Live-Ansicht: Der Code aktualisiert sich von selbst. Ausführen geht, ändern nicht.", "info", 4000);
+        else if (this.pfReadonly) this.toast("Nur ansehen: Du kannst den Code ausführen, Änderungen werden nicht gespeichert.", "info", 4000);
     }
 
     /** „In JPad übernehmen“ aus dem Lernpfad: Klasse als eigene Datei (gleichnamige Datei auf Wunsch ersetzen) */

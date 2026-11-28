@@ -56,6 +56,12 @@ Bedienung und Gestaltung.
   alle 3 s) und nach jedem Programmlauf, nur an die Herkunft der `load`-Meldung; Prüfung → `flush {req}` (sofort `state` mit req),
   `stop` (Programm anhalten). `readonly`: ausführen ja, melden nein (Lehrkraft bei der Korrektur). Code: `App.ts`, Abschnitt
   „Prüfungsmodus“; Gegenstück: PathFinder `core/pfapp.js`, Anleitung `vendor/pathfinder/docs/APP-AUFGABEN.md`.
+- **Unterricht `?pfapp=unterricht`** (Probe, Modul Unterricht): wie der Prüfungsmodus (verstecktes Arbeitsprojekt, keine Projektliste,
+  Probe hält den Stand), aber mit Lernpfad, Glühbirne und Cheat Sheet. `ready` trägt `unterricht:1`. Zusätzliche Felder in `load`:
+  `jcode` (JPad lädt das Projekt hinter dem JCode selbst: Startcode, Lernpfad, eigene Sprites) bzw. `project` (Projektdatei im Format der
+  Online-IDE, `projectKey` zum Zwischenspeichern); mitgeschickte `files` gehen vor dem Startcode. `observe:true` = Live-Ansicht der
+  Lehrkraft: Editor gesperrt (`TouchEditor.setLocked`), keine `state`-Meldungen; neue Stände kommen als `{action:"files", task, files}` und
+  ersetzen nur die geänderten Stellen. Fortschritt des Lernpfads je Einheit (`jpad.lernpfad.pf.<task>`).
 - **PathFinder-Kopien der Lernpfade** (`learn/…/Lernpfad-*-PathFinder.html`, `learn/10/JPad-*-PathFinder.json`): sehen
   genauso aus wie die Originale, enthalten aber das PathFinder-Dokument und lassen sich mit dem gelben Stift bearbeiten
   (Texte, Aufgaben, Quizfragen, Code; Labore und Animationen bleiben HTML). Die Originale bleiben unverändert.
