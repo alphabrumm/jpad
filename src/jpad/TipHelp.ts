@@ -246,6 +246,6 @@ export const HELP: Record<string, Help> = {
     },
     run: {
         title: "Programm starten", kind: "Ausführen",
-        text: "Übersetzt dein Programm und startet es. Ausgaben erscheinen in der Ansicht „Ausgabe“. Enthält der Code noch Fehler, zeigt JPad dir stattdessen die Liste der Probleme."
+        text: "Übersetzt dein Programm und startet es. Ausgaben erscheinen in der Ansicht „Ausgabe“. Enthält der Code noch Fehler, zeigt JPad dir stattdessen unter „Achtung“ die Liste der Fehler."
     },
 };

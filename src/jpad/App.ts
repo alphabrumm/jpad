@@ -97,7 +97,7 @@ const SPEEDS: { label: string, value: number | "max" }[] = [
 declare var APP_VERSION: string;
 
 /**
- * Die Oberfläche von JPad: Kopfzeile, Dateireiter, Editor, Ausgabe, Probleme,
+ * Die Oberfläche von JPad: Kopfzeile, Dateireiter, Editor, Ausgabe, Achtung (Fehler),
  * Menü und Tastatur-Hilfsleiste.
  */
 export class App {
@@ -420,7 +420,7 @@ export class App {
                     <button role="tab" data-side="output" data-tip="Ausgabe: Text und Grafik deines Programms">${icon("output")}<span>Ausgabe</span></button>
                     <button role="tab" data-side="variables" data-tip="Variablen und ihre Werte beim schrittweisen Ausführen">${icon("variables")}<span>Variablen</span></button>
                     <button role="tab" data-side="diagram" data-tip="Diagramm: Klassen und Objekte">${icon("diagram")}<span>Diagramm</span></button>
-                    <button role="tab" data-side="problems" data-tip="Probleme: Fehler im Code">${icon("problems")}<span>Probleme</span><span class="jp-badge" data-ref="sideBadge"></span></button>
+                    <button role="tab" data-side="problems" data-tip="Achtung: Fehler im Code und Kommentare deiner Lehrkraft">${icon("problems")}<span>Achtung</span><span class="jp-badge" data-ref="sideBadge"></span></button>
                 </div>
                 <button class="jp-iconbtn jp-layoutbtn" data-ref="sideFullBtn"></button>
                 <button class="jp-iconbtn jp-layoutbtn" data-ref="sideLayoutBtn"></button>
@@ -439,7 +439,7 @@ export class App {
             <button data-view="output" data-tip="Ausgabe: Text und Grafik deines Programms">${icon("output")}<span>Ausgabe</span></button>
             <button data-view="variables" data-tip="Variablen und ihre Werte beim schrittweisen Ausführen">${icon("variables")}<span>Variablen</span></button>
             <button data-view="diagram" data-tip="Diagramm: Klassen und Objekte">${icon("diagram")}<span>Diagramm</span></button>
-            <button data-view="problems" data-tip="Probleme: Fehler im Code">${icon("problems")}<span>Probleme</span><span class="jp-badge" data-ref="navBadge"></span></button>
+            <button data-view="problems" data-tip="Achtung: Fehler im Code und Kommentare deiner Lehrkraft">${icon("problems")}<span>Achtung</span><span class="jp-badge" data-ref="navBadge"></span></button>
         </nav>
 
         <div class="jp-drawer-backdrop" data-ref="drawerBackdrop"></div>
@@ -932,7 +932,7 @@ export class App {
         })).filter(c => c.text.trim());
         this.refreshCommentMarks();
         this.renderProblems();
-        if (!this.pfObserve && this.pfComments.some(c => !before.has(c.id))) this.toast("Neuer Kommentar deiner Lehrkraft – grüner Punkt am Rand bzw. unter „Probleme“.", "info", 5000);
+        if (!this.pfObserve && this.pfComments.some(c => !before.has(c.id))) this.toast("Neuer Kommentar deiner Lehrkraft – grüner Punkt am Rand bzw. unter „Achtung“.", "info", 5000);
     }
 
     /**

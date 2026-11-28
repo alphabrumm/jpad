@@ -64,7 +64,7 @@ Bedienung und Gestaltung.
   ersetzen nur die geänderten Stellen. Fortschritt des Lernpfads je Einheit (`jpad.lernpfad.pf.<task>`).
   Weitere Meldungen im Unterricht: `{action:"readonly", task, on, text}` sperrt bzw. entsperrt den Editor (Lehrkraft übernimmt den Code;
   `text` steht unter dem Projektnamen; vor dem Sperren geht noch ein `state` hinaus), `{action:"comments", task, list:[{id,file,line,text,snip}]}`
-  = Kommentare der Lehrkraft (blinkender grüner Kreis in der Haltepunkt-Spalte, antippen zeigt den Text; oben unter „Probleme“; `snip` =
+  = Kommentare der Lehrkraft (blinkender grüner Kreis in der Haltepunkt-Spalte, antippen zeigt den Text; oben unter „Achtung“; `snip` =
   Zeilentext zum Wiederfinden verschobener Zeilen; auch als `comments` in `load`), `{action:"cursor", req}` → `{action:"cursor", req, file,
   line, text}` (Zeile für einen neuen Kommentar). `load.lockText`: schon beim Laden gesperrt.
 - **Lernumgebung bauen `?pfapp=autor`** (Probe, „JPad-Lernumgebung“): wie Unterricht, aber Lehrkraft-Modus (gelber Stift, Menü
@@ -138,7 +138,8 @@ Bedienung und Gestaltung.
 - **Hilfe per langem Drücken**: Wer eine halbe Sekunde den Finger auf einen Button legt, sieht, was er bewirkt
   (der Button wird dabei nicht ausgelöst). Zeichen und Operatoren der Hilfsleiste, Schritt und Haltepunkt bekommen
   eine ausführliche Hilfe mit Beispielen und „Achtung“-Hinweisen auf typische Denkfehler (Texte in `TipHelp.ts`). Die Glühbirne rechts neben dem Trennstrich der Kopfzeile weist darauf hin (auf dem iPhone ausgeblendet).
-- **Zwei Layouts**: nebeneinander (iPad quer, Laptop) oder mit Reitern Code/Ausgabe/Probleme (Handy, iPad hoch). Im iPad-Hochformat stehen die Bausteine in der Ansicht „Code“ links neben dem Editor.
+- **Ansicht „Achtung“** (früher „Probleme“): Fehler im Code und Kommentare der Lehrkraft.
+- **Zwei Layouts**: nebeneinander (iPad quer, Laptop) oder mit Reitern Code/Ausgabe/Achtung (Handy, iPad hoch). Im iPad-Hochformat stehen die Bausteine in der Ansicht „Code“ links neben dem Editor.
 - **Hell, Dunkel oder automatisch** nach Systemeinstellung.
 - **Themes** über den Knopf rechts neben der Glühbirne: Standard → Flach (Einhorn-Symbol; weiß und blau, feine Linien,
   spitze Ecken; folgt Hell/Dunkel: dunkel mit Navy-Hintergrund, weißen Rändern und Hacker-Schriftfarben) → Hacker (schwarz, Neon-Grün) → Standard. Beide nutzen Chakra Petch und Share Tech Mono (Google Fonts,
@@ -157,7 +158,7 @@ Bedienung und Gestaltung.
 | `src/jpad/JPadMain.ts` | erbt von `MainEmbedded`; Compiler, Interpreter, Ausgabe und Autospeichern der Online-IDE |
 | `src/jpad/TouchEditor.ts` | CodeMirror-Editor, synchron mit den (unsichtbaren) Monaco-Modellen |
 | `src/jpad/LanguageBridge.ts` | ruft die Monaco-Provider der Online-IDE auf (Vervollständigung, Hover, Signaturen, Formatieren) |
-| `src/jpad/App.ts` | Oberfläche: Kopfzeile, Dateireiter, Ausgabe, Probleme, Menü |
+| `src/jpad/App.ts` | Oberfläche: Kopfzeile, Dateireiter, Ausgabe, Achtung (Fehler), Menü |
 | `src/jpad/TouchTips.ts`, `TipHelp.ts` | Hilfe beim langen Drücken auf Buttons, Hinweis der Glühbirne |
 | `src/jpad/Diagram.ts` | Klassen- und Objektdiagramm |
 | `src/jpad/ProjectStore.ts` | Projektliste, Import/Export, eigene Spritesheets, eingebettete Lernpfade |
