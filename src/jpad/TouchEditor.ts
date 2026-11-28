@@ -176,6 +176,29 @@ class BreakpointMarker extends GutterMarker {
 }
 const activeMarker = new BreakpointMarker(true), inactiveMarker = new BreakpointMarker(false);
 
+// ----- Kommentare der Lehrkraft (Probe, Modul Unterricht): blinkender grüner Kreis in der Haltepunkt-Spalte -----
+class CommentMarker extends GutterMarker {
+    toDOM() {
+        const el = document.createElement("span");
+        el.className = "jp-cmt-marker";
+        el.title = "Kommentar deiner Lehrkraft – antippen";
+        return el;
+    }
+}
+const commentMarker = new CommentMarker();
+const setCommentLines = StateEffect.define<number[]>();
+const commentField = StateField.define<RangeSet<GutterMarker>>({
+    create: () => RangeSet.empty,
+    update(value, tr) {
+        let g = value.map(tr.changes);
+        for (const e of tr.effects) if (e.is(setCommentLines)) {
+            const lines = [...new Set(e.value.filter(l => l >= 1 && l <= tr.state.doc.lines))].sort((a, b) => a - b);
+            g = RangeSet.of(lines.map(l => commentMarker.range(tr.state.doc.line(l).from)));
+        }
+        return g;
+    }
+});
+
 export type BreakpointMark = { line: number, active: boolean };
 const setBreakpoints = StateEffect.define<BreakpointMark[]>();
 
@@ -406,13 +429,18 @@ export class TouchEditor {
     constructor(parent: HTMLElement, private bridge: LanguageBridge, private listener: EditorListener, fontSize: number) {
         this.extensions = [
             breakpointField,
+            commentField,
             gutter({
                 class: "jp-bp-gutter",
-                markers: v => v.state.field(breakpointField).gutter,
+                markers: v => [v.state.field(breakpointField).gutter, v.state.field(commentField)],
                 initialSpacer: () => activeMarker,
                 domEventHandlers: {
                     click: (view, line) => {
-                        this.onToggleBreakpoint?.(view.state.doc.lineAt(line.from).number);
+                        const n = view.state.doc.lineAt(line.from).number;
+                        let hit = false;
+                        view.state.field(commentField).between(line.from, line.from, () => { hit = true; });
+                        if (hit && this.onCommentClick) this.onCommentClick(n);
+                        else this.onToggleBreakpoint?.(n);
                         return true;
                     }
                 }
@@ -701,6 +729,19 @@ export class TouchEditor {
     // ----- Programmzeiger -----
 
     onToggleBreakpoint: ((line: number) => void) | undefined;
+    onCommentClick: ((line: number) => void) | undefined;
+
+    /** Zeilen mit Kommentar der Lehrkraft (aktuelle Datei) */
+    setCommentLines(lines: number[]) {
+        this.view.dispatch({ effects: setCommentLines.of(lines) });
+    }
+
+    /** Text einer Zeile (1-basiert) bzw. alle Zeilen – zum Wiederfinden verschobener Kommentare */
+    getLines(): string[] {
+        const d = this.view.state.doc, out: string[] = [];
+        for (let i = 1; i <= d.lines; i++) out.push(d.line(i).text);
+        return out;
+    }
 
     setBreakpoints(marks: BreakpointMark[]) {
         this.view.dispatch({ effects: setBreakpoints.of(marks) });

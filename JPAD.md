@@ -62,6 +62,11 @@ Bedienung und Gestaltung.
   Online-IDE, `projectKey` zum Zwischenspeichern); mitgeschickte `files` gehen vor dem Startcode. `observe:true` = Live-Ansicht der
   Lehrkraft: Editor gesperrt (`TouchEditor.setLocked`), keine `state`-Meldungen; neue Stände kommen als `{action:"files", task, files}` und
   ersetzen nur die geänderten Stellen. Fortschritt des Lernpfads je Einheit (`jpad.lernpfad.pf.<task>`).
+  Weitere Meldungen im Unterricht: `{action:"readonly", task, on, text}` sperrt bzw. entsperrt den Editor (Lehrkraft übernimmt den Code;
+  `text` steht unter dem Projektnamen; vor dem Sperren geht noch ein `state` hinaus), `{action:"comments", task, list:[{id,file,line,text,snip}]}`
+  = Kommentare der Lehrkraft (blinkender grüner Kreis in der Haltepunkt-Spalte, antippen zeigt den Text; oben unter „Probleme“; `snip` =
+  Zeilentext zum Wiederfinden verschobener Zeilen; auch als `comments` in `load`), `{action:"cursor", req}` → `{action:"cursor", req, file,
+  line, text}` (Zeile für einen neuen Kommentar). `load.lockText`: schon beim Laden gesperrt.
 - **PathFinder-Kopien der Lernpfade** (`learn/…/Lernpfad-*-PathFinder.html`, `learn/10/JPad-*-PathFinder.json`): sehen
   genauso aus wie die Originale, enthalten aber das PathFinder-Dokument und lassen sich mit dem gelben Stift bearbeiten
   (Texte, Aufgaben, Quizfragen, Code; Labore und Animationen bleiben HTML). Die Originale bleiben unverändert.

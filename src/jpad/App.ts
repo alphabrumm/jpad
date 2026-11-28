@@ -132,6 +132,11 @@ export class App {
     pfLearn = false;
     /** Live-Ansicht der Lehrkraft: Editor gesperrt, Dateien kommen laufend per „files“ */
     private pfObserve = false;
+    /** Unterricht: Kommentare der Lehrkraft (Datei, Zeile, Text; snip = Zeilentext zum Wiederfinden) */
+    private pfComments: { id: string, file: string, line: number, text: string, snip?: string }[] = [];
+    /** Unterricht: Text, solange die Lehrkraft den Code bearbeitet (Editor gesperrt) */
+    private pfLockText = "";
+    private pfPendingComments: { task: string, list: any } | null = null;
     private pfLinked = new Map<string, Promise<{ files: { name: string, text: string }[], lernpfadHtml?: string, spritesheetBase64?: string }>>();
     private pfTask: string | null = null;
     private pfReadonly = false;
@@ -279,6 +284,7 @@ export class App {
         wireBlockPanel(this.el.blockPanel, blockContext);
         this.keyBar.blockContext = blockContext;
         this.editor.onToggleBreakpoint = (line) => this.toggleBreakpoint(line);
+        this.editor.onCommentClick = (line) => this.showCommentsAt(line);
         this.placeKeyBar();
 
         this.wireMain();
@@ -880,6 +886,46 @@ export class App {
         }
         this.editor.setLineMarks(marks);
         this.editor.setBreakpoints(breakpoints);
+        this.refreshCommentMarks();
+    }
+
+    // ----- Kommentare der Lehrkraft (Probe, Modul Unterricht) -----
+
+    /** Zeile eines Kommentars in der aktuellen Fassung: gleicher Zeilentext in der Nähe, sonst die gespeicherte Zeile */
+    private commentLine(c: { line: number, snip?: string }, lines: string[]) {
+        const s = (c.snip || "").trim();
+        if (s) {
+            if ((lines[c.line - 1] || "").trim() == s) return c.line;
+            for (let d = 1; d < lines.length; d++) {
+                if ((lines[c.line - 1 - d] || "").trim() == s) return c.line - d;
+                if ((lines[c.line - 1 + d] || "").trim() == s) return c.line + d;
+            }
+        }
+        return Math.min(Math.max(1, c.line), Math.max(1, lines.length));
+    }
+    private commentsOfActive() {
+        const f = this.editor?.getFile(); if (!f || !this.pfComments.length) return [];
+        const name = f.name.replace(/\.java$/, "").toLowerCase(), lines = this.editor.getLines();
+        return this.pfComments.filter(c => c.file.toLowerCase() == name).map(c => ({ c, line: this.commentLine(c, lines) }));
+    }
+    private refreshCommentMarks() {
+        if (!this.editor) return;
+        this.editor.setCommentLines(this.commentsOfActive().map(x => x.line));
+    }
+    private showCommentsAt(line: number) {
+        const hits = this.commentsOfActive().filter(x => x.line == line);
+        if (!hits.length) return;
+        this.dialogs.sheet("Kommentar deiner Lehrkraft", hits.map(x => `<p class="jp-cmt-text">${escapeHtml(x.c.text).replace(/\n/g, "<br>")}</p>`).join(""));
+    }
+    private setComments(list: any) {
+        const before = new Set(this.pfComments.map(c => c.id));
+        this.pfComments = (Array.isArray(list) ? list : []).slice(0, 100).map((c: any) => ({
+            id: String(c?.id ?? ""), file: String(c?.file ?? "Hauptprogramm").replace(/\.java$/i, ""), line: Math.max(1, +c?.line || 1),
+            text: String(c?.text ?? "").slice(0, 2000), snip: typeof c?.snip == "string" ? c.snip.slice(0, 300) : undefined
+        })).filter(c => c.text.trim());
+        this.refreshCommentMarks();
+        this.renderProblems();
+        if (!this.pfObserve && this.pfComments.some(c => !before.has(c.id))) this.toast("Neuer Kommentar deiner Lehrkraft – grüner Punkt am Rand bzw. unter „Probleme“.", "info", 5000);
     }
 
     /**
@@ -1332,7 +1378,23 @@ export class App {
         }
         entries.sort((a, b) => b.marker.severity - a.marker.severity);
         list.innerHTML = "";
-        if (entries.length == 0) {
+        // Kommentare der Lehrkraft (Unterricht) stehen oben
+        for (const c of this.pfComments) {
+            const file = this.main.getFiles().find(f => f.name.replace(/\.java$/, "").toLowerCase() == c.file.toLowerCase());
+            const b = document.createElement("button");
+            b.className = "jp-problem is-comment";
+            const line = file ? this.commentLine(c, file.getText().split("\n")) : c.line;
+            b.innerHTML = `<span class="jp-problem-where">Kommentar deiner Lehrkraft · ${escapeHtml(c.file)}, Zeile ${line}</span>
+                <span class="jp-problem-msg">${escapeHtml(c.text).replace(/\n/g, "<br>")}</span>`;
+            b.addEventListener("click", () => {
+                if (!file) return;
+                this.main.setFileActive(file);
+                this.setView("code");
+                this.editor.revealLine(line, 1, true);
+            });
+            list.appendChild(b);
+        }
+        if (entries.length == 0 && this.pfComments.length == 0) {
             list.innerHTML = `<div class="jp-empty">${icon("check")}<p>Keine Fehler gefunden.</p><p class="jp-hint">Tippe auf ▶, um dein Programm zu starten.</p></div>`;
         }
         for (const { file, marker } of entries) {
@@ -1352,8 +1414,9 @@ export class App {
         }
         this.errorCount = count;
         for (const badge of [this.el.navBadge, this.el.sideBadge]) {
-            badge.textContent = count > 0 ? String(count) : "";
-            badge.hidden = count == 0;
+            const n = count + this.pfComments.length;
+            badge.textContent = n > 0 ? String(n) : "";
+            badge.hidden = n == 0;
         }
         void items;
     }
@@ -1398,7 +1461,7 @@ export class App {
         this.el.jcodeBadge.hidden = !code;
         this.el.jcodeBadge.innerHTML = code ? `<span>JCode</span> <b>${code}</b>` : "";
         if (this.pfApp) {
-            this.el.projectState.textContent = this.pfObserve ? "Live-Ansicht – aktualisiert sich von selbst" : this.pfReadonly ? "nur ansehen – Änderungen werden nicht gespeichert" : this.pfLearn ? "Unterricht – wird automatisch gespeichert" : "Prüfung – wird automatisch gespeichert";
+            this.el.projectState.textContent = this.pfLockText ? this.pfLockText : this.pfObserve ? "Live-Ansicht – aktualisiert sich von selbst" : this.pfReadonly ? "nur ansehen – Änderungen werden nicht gespeichert" : this.pfLearn ? "Unterricht – wird automatisch gespeichert" : "Prüfung – wird automatisch gespeichert";
             this.root.classList.remove("is-unsaved");
             this.alignBulbSoon();
             return;
@@ -1931,6 +1994,24 @@ export class App {
             this.pfStop();
         } else if (d.action == "files" && this.pfReadonly && String(d.task ?? "") == this.pfTask) {
             this.pfUpdateFiles(d.files);
+        } else if (d.action == "comments" && this.pfLearn) {
+            if (String(d.task ?? "") == this.pfTask && !this.pfLoading) this.setComments(d.list);
+            else this.pfPendingComments = { task: String(d.task ?? ""), list: d.list };   // kam vor dem Laden an
+        } else if (d.action == "readonly" && this.pfLearn && String(d.task ?? "") == this.pfTask) {
+            // Unterricht: Lehrkraft übernimmt bzw. gibt zurück (Schüler) – oder wechselt von der Live-Ansicht ins Bearbeiten (Lehrkraft)
+            this.main.flush();
+            if (d.on) this.pfSend({ req: "lock" });
+            this.pfReadonly = !!d.on;
+            this.pfObserve = !!d.on;
+            this.pfLockText = d.on && typeof d.text == "string" ? d.text.slice(0, 200) : "";
+            this.editor.setLocked(!!d.on);
+            if (d.on) { this.pfReleaseFocus(); this.pfStop(); }
+            this.pfLast = JSON.stringify(this.pfFiles());
+            this.renderProjectTitle();
+            if (this.pfLockText) this.toast(this.pfLockText, "info", 6000);
+        } else if (d.action == "cursor" && this.pfLearn) {
+            const f = this.editor.getFile(), line = this.editor.getCursorLine();
+            try { window.parent.postMessage({ type: "pf-app", action: "cursor", req: d.req, task: this.pfTask, file: f?.name.replace(/\.java$/, "") ?? "", line, text: this.editor.getLines()[line - 1] ?? "" }, this.pfOrigin || "*"); } catch (e) { }
         }
     }
 
@@ -2008,7 +2089,9 @@ export class App {
             try { await this.applyUserSprites(linked?.spritesheetBase64 ? base64ToBytes(linked.spritesheetBase64) : null); } catch (e) { }
         }
         try {
+            if (this.pfTask != String(d.task ?? "")) this.pfComments = [];
             this.pfTask = String(d.task ?? "");
+            this.pfLockText = "";
             this.pfReadonly = !!d.readonly || !!d.observe;
             this.pfObserve = this.pfLearn && !!d.observe;
             this.editor.setLocked(this.pfObserve);
@@ -2040,7 +2123,14 @@ export class App {
             if (info) { this.setSideView("lernpfad"); if (linked?.lernpfadHtml && !this.pfObserve) this.showLernpfadLayout(); }
             this.pfLast = JSON.stringify(this.pfFiles());
         } finally {
-            setTimeout(() => { this.pfLoading = false; }, 300);
+            setTimeout(() => {
+                this.pfLoading = false;
+                const pc = this.pfPendingComments;
+                if (pc && pc.task == this.pfTask) { this.pfPendingComments = null; this.setComments(pc.list); }
+                else if (Array.isArray(d.comments)) this.setComments(d.comments);
+                // Unterricht: beim Laden schon gesperrt (Lehrkraft bearbeitet gerade)
+                if (this.pfLearn && typeof d.lockText == "string" && d.lockText) { this.pfLockText = d.lockText.slice(0, 200); this.renderProjectTitle(); }
+            }, 300);
         }
         if (this.pfObserve) this.toast("Live-Ansicht: Der Code aktualisiert sich von selbst. Ausführen geht, ändern nicht.", "info", 4000);
         else if (this.pfReadonly) this.toast("Nur ansehen: Du kannst den Code ausführen, Änderungen werden nicht gespeichert.", "info", 4000);
