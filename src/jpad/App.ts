@@ -130,6 +130,12 @@ export class App {
     pfApp = false;
     /** Unterricht (?pfapp=unterricht, Modul Unterricht in Probe): wie der Prüfungsmodus, aber mit Lernpfad, Glühbirne und Cheat Sheet */
     pfLearn = false;
+    /** Probe, „JPad-Lernumgebung“ (?pfapp=autor): Lehrkraft baut Startcode und Lernpfad; Stand samt Lernpfad geht an Probe */
+    pfAuthor = false;
+    private pfAuthorDoc: any = null;
+    private pfLastLp = "";
+    private pfLpTitle = "";
+    private pfLpWait: (() => void) | null = null;
     /** Live-Ansicht der Lehrkraft: Editor gesperrt, Dateien kommen laufend per „files“ */
     private pfObserve = false;
     /** Unterricht: Kommentare der Lehrkraft (Datei, Zeile, Text; snip = Zeilentext zum Wiederfinden) */
@@ -165,7 +171,8 @@ export class App {
         const startParams = new URLSearchParams(location.search);
         // Prüfungsmodus: nur eingebettet (iframe) – eigenes, verstecktes Arbeitsprojekt, der Stand kommt von der Prüfung
         this.pfApp = startParams.has("pfapp") && window.parent !== window;
-        this.pfLearn = this.pfApp && startParams.get("pfapp") == "unterricht";
+        this.pfAuthor = this.pfApp && startParams.get("pfapp") == "autor";
+        this.pfLearn = this.pfApp && (startParams.get("pfapp") == "unterricht" || this.pfAuthor);
         let pfBefore: string | null = null;
         if (this.pfApp) {
             pfBefore = this.store.getCurrentId();
@@ -1276,6 +1283,7 @@ export class App {
     }
 
     get isTeacher(): boolean {
+        if (this.pfAuthor) return true;
         try { return sessionStorage.getItem("jpad.lehrkraft") == "1"; } catch (e) { return false; }
     }
 
@@ -1461,7 +1469,7 @@ export class App {
         this.el.jcodeBadge.hidden = !code;
         this.el.jcodeBadge.innerHTML = code ? `<span>JCode</span> <b>${code}</b>` : "";
         if (this.pfApp) {
-            this.el.projectState.textContent = this.pfLockText ? this.pfLockText : this.pfObserve ? "Live-Ansicht – aktualisiert sich von selbst" : this.pfReadonly ? "nur ansehen – Änderungen werden nicht gespeichert" : this.pfLearn ? "Unterricht – wird automatisch gespeichert" : "Prüfung – wird automatisch gespeichert";
+            this.el.projectState.textContent = this.pfAuthor ? "Probe · Lernumgebung bauen – wird automatisch gespeichert" : this.pfLockText ? this.pfLockText : this.pfObserve ? "Live-Ansicht – aktualisiert sich von selbst" : this.pfReadonly ? "nur ansehen – Änderungen werden nicht gespeichert" : this.pfLearn ? "Unterricht – wird automatisch gespeichert" : "Prüfung – wird automatisch gespeichert";
             this.root.classList.remove("is-unsaved");
             this.alignBulbSoon();
             return;
@@ -1615,7 +1623,7 @@ export class App {
             frame.setAttribute("allow", "clipboard-write; fullscreen");
             frame.srcdoc = this.withStorageShim(html);
             host.appendChild(frame);
-            if (this.isTeacher && !this.pfApp) {
+            if (this.isTeacher && (!this.pfApp || this.pfAuthor)) {
                 // schwebender gelber Stift: den geöffneten Lernpfad bearbeiten (nur Lehrkraft)
                 const b = document.createElement("button");
                 b.className = "jp-lp-edit-fab"; b.title = "Lernpfad bearbeiten (nur Lehrkraft)"; b.setAttribute("aria-label", "Lernpfad bearbeiten");
@@ -1842,7 +1850,9 @@ export class App {
         }
         if (!this.editorOpen) return;
         if (d?.type == "pf-editor-ready") {
-            const doc = pathfinderDoc(this.lernpfadHtml);
+            // Probe (JPad-Lernumgebung): ein neuer Lernpfad kommt als PathFinder-Dokument mit, noch ohne HTML
+            const doc = this.pfAuthorDoc ?? pathfinderDoc(this.lernpfadHtml);
+            this.pfAuthorDoc = null;
             // Dokument und Seite mitschicken: Ist kein PathFinder-Dokument dabei (älterer Lernpfad mit Stationen),
             // übernimmt PathFinder die Seite im Originaldesign
             if (doc || (this.lernpfadHtml && importableLernpfad(this.lernpfadHtml))) this.postToLernpfad({ type: "pf-open", doc: doc || undefined, html: this.lernpfadHtml });
@@ -1856,11 +1866,12 @@ export class App {
         else if (d?.type == "jpad-set-lernpfad" && typeof d.html == "string") {
             await this.store.writeLernpfad(this.project.id, d.html);
             try { localStorage.removeItem(this.lernpfadStateKey()); } catch (e) { }
-            this.editorOpen = false;
-            this.showLernpfad(d.html);
+            const keep = this.pfAuthor && d.keepOpen;   // Probe holt den Stand ab, der Editor bleibt offen
+            if (!keep) { this.editorOpen = false; this.showLernpfad(d.html); } else this.lernpfadHtml = d.html;
+            if (this.pfAuthor) { this.pfLpTitle = typeof d.title == "string" ? d.title : this.pfLpTitle; const w = this.pfLpWait; this.pfLpWait = null; if (w) w(); else this.pfSend({ lp: true }); }
             this.markModified();
             this.renderSettings();
-            this.toast("Lernpfad ins Projekt übernommen – so sehen ihn die Schüler.", "check", 4000);
+            if (!keep) this.toast(this.pfAuthor ? "Lernpfad übernommen – so sehen ihn die Schüler." : "Lernpfad ins Projekt übernommen – so sehen ihn die Schüler.", "check", 4000);
         }
     }
 
@@ -1897,7 +1908,7 @@ export class App {
         this.root.dataset.pfapp = "1";
         // Projekte, Dateien, Lernpfade und eigene Sprites gibt es hier nicht – die Prüfung hält den Stand
         for (const k of ["newProjectBtn", "openFileBtn", "jcodeBtn", "saveFileBtn", "teacherBtn", "demoBtn", "lernpfadAddBtn", "lernpfadEditBtn",
-            "lernpfadRemoveBtn", "projectList", "saveBtn", "jcodeBadge", "userSpritesBtn"]) this.el[k]?.remove();
+            "lernpfadRemoveBtn", "projectList", "saveBtn", "jcodeBadge", "userSpritesBtn"]) if (!(this.pfAuthor && k == "lernpfadEditBtn")) this.el[k]?.remove();
         this.root.querySelectorAll(".jp-drawer-body > h2").forEach(h => { if (h.textContent == "Projekte") h.remove(); });
         this.root.querySelectorAll(".jp-drawer-body .jp-menu-actions").forEach(g => { if (!g.querySelector("button")) g.remove(); });
         this.el.projectBtn.setAttribute("disabled", "");
@@ -1965,17 +1976,22 @@ export class App {
     }
 
     /** Stand an die Prüfung melden – ohne Programmlauf nur, wenn sich etwas geändert hat */
-    private pfSend(extra: { run?: { output: string, error: boolean }, req?: string } = {}) {
+    private pfSend(extra: { run?: { output: string, error: boolean }, req?: string, lp?: boolean } = {}) {
         if (this.pfTask == null || this.pfLoading || !this.pfOrigin) return;
         if (this.pfReadonly) {
             if (extra.req) try { window.parent.postMessage({ type: "pf-app", action: "state", task: this.pfTask, req: extra.req, files: [] }, this.pfOrigin); } catch (e) { }
             return;
         }
         const files = this.pfFiles(), key = JSON.stringify(files);
-        if (!extra.run && !extra.req && key == this.pfLast) return;
+        // JPad-Lernumgebung: geänderter Lernpfad (HTML) und sein Titel gehen mit
+        const lpNew = this.pfAuthor && (this.lernpfadHtml ?? "") != this.pfLastLp;
+        if (!extra.run && !extra.req && key == this.pfLast && !lpNew) return;
         this.pfLast = key;
         clearTimeout(this.pfTimer);
-        try { window.parent.postMessage({ type: "pf-app", action: "state", task: this.pfTask, files, ...extra }, this.pfOrigin); } catch (e) { }
+        const lp = lpNew || (this.pfAuthor && (extra.req || extra.lp)) ? { lernpfadHtml: this.lernpfadHtml ?? "", lernpfadTitle: this.pfLpTitle } : {};
+        if (lpNew) this.pfLastLp = this.lernpfadHtml ?? "";
+        const { lp: _lp, ...rest } = extra; void _lp;
+        try { window.parent.postMessage({ type: "pf-app", action: "state", task: this.pfTask, files, ...lp, ...rest }, this.pfOrigin); } catch (e) { }
     }
 
     private onPfMessage(ev: MessageEvent) {
@@ -1989,7 +2005,12 @@ export class App {
             this.pfLoad(d);
         } else if (d.action == "flush") {
             this.main.flush();
-            this.pfSend({ req: String(d.req ?? "") });
+            const req = String(d.req ?? "");
+            if (this.pfAuthor && this.editorOpen) { // erst den Stand des Lernpfad-Editors holen (bleibt offen)
+                const t = setTimeout(() => { this.pfLpWait = null; this.pfSend({ req }); }, 4000);
+                this.pfLpWait = () => { clearTimeout(t); this.pfSend({ req }); };
+                this.postToLernpfad({ type: "pf-build" });
+            } else this.pfSend({ req });
         } else if (d.action == "stop") {
             this.pfStop();
         } else if (d.action == "files" && this.pfReadonly && String(d.task ?? "") == this.pfTask) {
@@ -2094,6 +2115,7 @@ export class App {
             this.pfLockText = "";
             this.pfReadonly = !!d.readonly || !!d.observe;
             this.pfObserve = this.pfLearn && !!d.observe;
+            if (this.pfAuthor) { this.pfAuthorDoc = d.lernpfadDoc && typeof d.lernpfadDoc == "object" ? d.lernpfadDoc : null; this.pfLpTitle = String(d.title || ""); }
             this.editor.setLocked(this.pfObserve);
             let files: { name: string, text: string }[] = this.pfCleanFiles(Array.isArray(d.files) ? d.files : []);
             if (files.length == 0 && linked?.files.length) files = this.pfCleanFiles(linked.files);
@@ -2119,8 +2141,16 @@ export class App {
             this.setView("code");
             // Aufgabenstellung im Reiter „Aufgabe“ (nicht gespeichert, kommt bei jedem Öffnen neu von der Prüfung)
             const info = d.info && typeof d.info.html == "string" && d.info.html.length < 4e6 ? d.info.html : linked?.lernpfadHtml ?? null;
-            this.showLernpfad(info);
-            if (info) { this.setSideView("lernpfad"); if (linked?.lernpfadHtml && !this.pfObserve) this.showLernpfadLayout(); }
+            if (this.pfAuthor) { // Lernumgebung bauen: neuer Lernpfad (Dokument) gleich im Editor, sonst anzeigen
+                this.pfLastLp = info ?? "";
+                this.editorOpen = !!this.pfAuthorDoc;
+                this.showLernpfad(info);
+                if (info || this.editorOpen) { this.setSideView("lernpfad"); this.showLernpfadLayout(); }
+                this.renderSettings();
+            } else {
+                this.showLernpfad(info);
+                if (info) { this.setSideView("lernpfad"); if (linked?.lernpfadHtml && !this.pfObserve) this.showLernpfadLayout(); }
+            }
             this.pfLast = JSON.stringify(this.pfFiles());
         } finally {
             setTimeout(() => {
