@@ -332,6 +332,14 @@ GNU GPL v3, wie die Online-IDE.
   aus dem früheren HTML-Lernpfad in PathFinder (PathFinder-Design, Palette „Nacht“, Hell/Dunkel wie das Gerät) umgebaut.
   Projekt enthält Hauptprogramm.java und Stern.java. Die Schubladen-Werkstatt (Schritt für Schritt) steckt als kleine Seite
   im HTML-Baustein (iframe srcdoc), weil HTML-Bausteine sonst keine Skripte ausführen.
+- **„Challenge: Vererbung“ – Übung vor der Prüfung** (`learn/10/JPad-Vererbung-Challenge.json`, JCode P762E;
+  `Lernpfad-Vererbung-Challenge.html`, JCode V4XA3): 30-Minuten-Challenge (PathFinder, Form Challenge, Palette „Wald“) im Tierpark:
+  Startprojekt mit Klasse Tier (name, alter, vorstellen(), lautGeben()) und Bodo im Hauptprogramm. Aufwärm-Quiz und Zuordnen,
+  dann fünf Programmier-Aufgaben, die aufeinander aufbauen: Pinguin extends Tier (fischProTag, fuettern()), lautGeben() überschreiben,
+  Loewe mit if in lautGeben(), Konstruktoren mit super(…) in Tier, Pinguin und Loewe, ★ kniffelig: Kaiserpinguin extends Pinguin
+  (super über zwei Stufen). JPad prüft Ausgabe und Pflicht-Code (je Programmlauf wird eine Aufgabe abgehakt); Tipps verlinken auf
+  Stationen 4–8 von `Lernpfad-Vererbung-PathFinder.html`, Musterlösungen für Schüler verborgen, Nachweis immer erstellbar.
+  In probe: Unterricht → JPad-Lernumgebung mit JCode P762E. Alle Zwischenstände der Musterlösung in JPad ausgeführt und geprüft.
 
 ## Prüfungsfassung für Probe (probe.pandapy.de/jpad/)
 
