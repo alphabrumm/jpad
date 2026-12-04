@@ -120,6 +120,11 @@ export class App {
     lernpfadHtml: string | null = null;
     private applyLayout: () => void = () => { };
     private lernpfadMessageHandler: ((ev: MessageEvent) => void) | null = null;
+    /** Lernpfad-Dokument (PathFinder) des geöffneten Lernpfads – für den Fortschritt, den probe anzeigt */
+    private lpDoc: any = null;
+    /** Fortschritt im Lernpfad wie PathFinder ihn meldet ({ pct, solved, total, mins, st }) und der zuletzt an probe gemeldete */
+    private lpProgress: any = null;
+    private pfLastProgress = "";
     /** Lernpfad-Editor PathFinder im Lernpfad-Bereich geöffnet? */
     private editorOpen = false;
     private lpBridgeReady = false;
@@ -1642,6 +1647,8 @@ export class App {
             // Kopieren-Knöpfe im Lernpfad sollen Code in die Zwischenablage legen dürfen
             frame.setAttribute("allow", "clipboard-write; fullscreen");
             frame.srcdoc = this.withStorageShim(html);
+            this.lpDoc = App.lernpfadDocOf(html);
+            this.updateLpProgress(); // Startwert (z. B. 0 % oder der gespeicherte Stand)
             host.appendChild(frame);
             if (this.isTeacher && (!this.pfApp || this.pfAuthor)) {
                 // schwebender gelber Stift: den geöffneten Lernpfad bearbeiten (nur Lehrkraft)
@@ -1731,6 +1738,42 @@ export class App {
         return "jpad.lernpfad." + this.project.id;
     }
 
+    /** PathFinder-Dokument aus einem exportierten Lernpfad (mit JPad-Bausteinen bevorzugt) */
+    private static lernpfadDocOf(html: string): any {
+        for (const id of ["pf-doc-app", "pf-doc"]) {
+            const m = html.match(new RegExp(`<script type="application/json" id="${id}"[^>]*>([\\s\\S]*?)</script>`));
+            if (m) try { const d = JSON.parse(m[1]); if (Array.isArray(d?.stations)) return d; } catch (e) { }
+        }
+        return null;
+    }
+
+    /**
+     * Fortschritt im Lernpfad – genau wie PathFinder (progSummary) ihn rechnet: gelöste Prüf-Bausteine je Station
+     * (ausgeblendete zählen nicht, „Station erledigt“ zählt mit), ohne Prüf-Bausteine die angesehenen Stationen.
+     * Gilt für jeden Lernpfad, auch für ältere, weil JPad den gespeicherten Stand selbst auswertet.
+     */
+    private updateLpProgress(state?: Record<string, string>) {
+        const doc = this.lpDoc;
+        if (!doc?.id) { this.lpProgress = null; return; }
+        if (!state) try { state = JSON.parse(localStorage.getItem(this.lernpfadStateKey()) || "{}"); } catch (e) { state = {}; }
+        let prog: any = {};
+        try { prog = JSON.parse(state?.["pathfinder.fortschritt." + doc.id] || "{}") || {}; } catch (e) { }
+        const solved = prog.solved || {}, visited = prog.visited || {}, tips = prog.tips || {}, sol = prog.sol || {};
+        const CHECK = new Set(["task", "quiz", "gap", "match", "essay", "mark", "sort", "order", "app", "apptask", "jtask"]);
+        const isCheck = (b: any) => !b.hide && (CHECK.has(b.type) || (b.type == "widget" && (b.kind == "experiment" || !!b.check)));
+        const plain = (h: string) => String(h ?? "").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").trim();
+        const st = (doc.stations as any[]).map(s => {
+            const blocks: any[] = s.blocks || [], ch = blocks.filter(isCheck).map(b => b.id);
+            if (s.check) ch.push("st:" + s.id);
+            return { id: s.id, t: plain(s.title) || "Station", n: ch.filter(id => solved[id]).length, of: ch.length, v: !!visited[s.id],
+                tips: Object.keys(tips).filter(k => blocks.some(b => k.startsWith(b.id + ":"))).length, sols: blocks.filter(b => sol[b.id]).length };
+        });
+        const total = st.reduce((a, s) => a + s.of, 0), done = st.reduce((a, s) => a + s.n, 0);
+        this.lpProgress = { pct: total ? Math.round(100 * done / total) : Math.round(100 * st.filter(s => s.v).length / (st.length || 1)),
+            solved: done, total, mins: Math.round((prog.active || 0) / 60000), st };
+        if (this.pfApp && JSON.stringify(this.lpProgress) != this.pfLastProgress) this.pfSchedule();
+    }
+
     /**
      * Im abgeschotteten iframe ist localStorage gesperrt. Damit z. B. der Fortschritt des
      * Lernpfads erhalten bleibt, bekommt die Seite einen Ersatz, der seine Daten per
@@ -1744,6 +1787,7 @@ export class App {
                 const frame = this.el.lernpfad.querySelector("iframe");
                 if (!frame || ev.source != frame.contentWindow || ev.data?.type != "jpad-lernpfad-storage") return;
                 try { localStorage.setItem(this.lernpfadStateKey(), JSON.stringify(ev.data.state)); } catch (e) { }
+                this.updateLpProgress(ev.data.state);
             };
             window.addEventListener("message", this.lernpfadMessageHandler);
         }
@@ -2005,13 +2049,16 @@ export class App {
         const files = this.pfFiles(), key = JSON.stringify(files);
         // JPad-Lernumgebung: geänderter Lernpfad (HTML) und sein Titel gehen mit
         const lpNew = this.pfAuthor && (this.lernpfadHtml ?? "") != this.pfLastLp;
-        if (!extra.run && !extra.req && key == this.pfLast && !lpNew) return;
-        this.pfLast = key;
+        // Fortschritt im Lernpfad (probe zeigt ihn als Leiste bei Schüler und Lehrkraft)
+        const progKey = this.lpProgress ? JSON.stringify(this.lpProgress) : "";
+        if (!extra.run && !extra.req && key == this.pfLast && !lpNew && progKey == this.pfLastProgress) return;
+        this.pfLast = key; this.pfLastProgress = progKey;
         clearTimeout(this.pfTimer);
         const lp = lpNew || (this.pfAuthor && (extra.req || extra.lp)) ? { lernpfadHtml: this.lernpfadHtml ?? "", lernpfadTitle: this.pfLpTitle } : {};
         if (lpNew) this.pfLastLp = this.lernpfadHtml ?? "";
         const { lp: _lp, ...rest } = extra; void _lp;
-        try { window.parent.postMessage({ type: "pf-app", action: "state", task: this.pfTask, files, ...lp, ...rest }, this.pfOrigin); } catch (e) { }
+        const progress = this.lpProgress ? { progress: this.lpProgress } : {};
+        try { window.parent.postMessage({ type: "pf-app", action: "state", task: this.pfTask, files, ...lp, ...progress, ...rest }, this.pfOrigin); } catch (e) { }
     }
 
     private onPfMessage(ev: MessageEvent) {

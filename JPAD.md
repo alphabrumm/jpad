@@ -62,6 +62,8 @@ Bedienung und Gestaltung.
   Online-IDE, `projectKey` zum Zwischenspeichern); mitgeschickte `files` gehen vor dem Startcode. `observe:true` = Live-Ansicht der
   Lehrkraft: Editor gesperrt (`TouchEditor.setLocked`), keine `state`-Meldungen; neue Stände kommen als `{action:"files", task, files}` und
   ersetzen nur die geänderten Stellen. Fortschritt des Lernpfads je Einheit (`jpad.lernpfad.pf.<task>`).
+  Fortschritt im Lernpfad: `state` trägt im Unterricht `progress` ({ pct, solved, total, mins, st } wie PathFinders progSummary) – JPad
+  rechnet ihn selbst aus dem gespeicherten Stand des Lernpfads (`updateLpProgress`, gilt auch für ältere Lernpfade); probe zeigt ihn als Leiste.
   Weitere Meldungen im Unterricht: `{action:"readonly", task, on, text}` sperrt bzw. entsperrt den Editor (Lehrkraft übernimmt den Code;
   `text` steht unter dem Projektnamen; vor dem Sperren geht noch ein `state` hinaus), `{action:"comments", task, list:[{id,file,line,text,snip}]}`
   = Kommentare der Lehrkraft (blinkender grüner Kreis in der Haltepunkt-Spalte, antippen zeigt den Text; oben unter „Achtung“; `snip` =
