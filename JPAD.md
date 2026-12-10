@@ -152,7 +152,8 @@ Bedienung und Gestaltung.
   Editor in der Mitte, Bausteinleiste am rechten Rand (auch im iPad-Hochformat rechts neben dem Editor). Umsetzung rein per
   CSS (`data-mirror="true"` → `.jp-main { direction: rtl }`), alle Breiten-Modi bleiben gleich; Zuklapp-Pfeile zeigen nach rechts.
   **Lefty Mirror** (Menü → Darstellung, Schalter, gemerkt in `jpadblox.lefty`): die frühere Anordnung – Bausteine links,
-  Ansicht rechts. Stand vor dem Umbau: Zweig `backup-2026-12-10-vor-lefty` (Code) und `webspace-build-backup-2026-12-10`
+  Ansicht rechts. Hilfsleiste (iPad/Laptop, nicht Handy): im Rechtshänder-Layout Cursor-, Zeilen- und Markier-Knöpfe rechts
+  außen, Haltepunkt/Info/Tastatur links; im Lefty Mirror umgekehrt (wie bisher). Stand vor dem Umbau: Zweig `backup-2026-12-10-vor-lefty` (Code) und `webspace-build-backup-2026-12-10`
   (fertiges Webspace-ZIP).
 - **Hell, Dunkel oder automatisch** nach Systemeinstellung.
 - **Themes** über den Knopf rechts neben der Glühbirne: Standard → Flach (Einhorn-Symbol; weiß und blau, feine Linien,
