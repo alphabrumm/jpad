@@ -166,7 +166,8 @@ export type BlockContext = {
 /** Bausteine, die im Markier-Modus sichtbar bleiben: Sie umschließen die markierten Zeilen */
 export const SURROUND_LABELS = new Set(["Klasse", "Methode", "if", "while", "for", "for-each", "else", "do – while"]);
 /** Bausteine, die im Markier-Modus außerdem sichtbar bleiben: Sie wirken auf alle markierten Zeilen */
-export const MARK_LABELS = new Set([...SURROUND_LABELS, "public?"]);
+// „//“: im Markier-Modus kommentiert der Baustein die markierten Zeilen aus bzw. ein (übernimmt den früheren Knopf der Hilfsleiste)
+export const MARK_LABELS = new Set([...SURROUND_LABELS, "public?", "//"]);
 
 /** Die ausgewählten ganzen Zeilen: Text relativ zur Einrückung der ersten Zeile, Bereich im Dokument */
 function selectedLines(view: EditorView) {

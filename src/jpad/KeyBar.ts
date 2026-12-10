@@ -3,6 +3,7 @@ import { TouchEditor, smartSemicolon } from "./TouchEditor.js";
 import { LanguageBridge } from "./LanguageBridge.js";
 import { BLOCKS, insertBlock, blockRowHtml, BlockContext } from "./Blocks.js";
 import type { EditorView } from "@codemirror/view";
+import type { Text, EditorSelection } from "@codemirror/state";
 import { hasNextSnippetField, nextSnippetField } from "@codemirror/autocomplete";
 
 type Key = { label: string, insert?: string, action?: string, aria?: string, tip?: string, help?: string, wide?: boolean,
@@ -15,13 +16,13 @@ type Key = { label: string, insert?: string, action?: string, aria?: string, tip
  */
 const KEYS: Key[] = [
     { label: icon("tab"), action: "tab", aria: "Einrücken", tip: "Einrücken (Tabulator)", help: "tab" },
-    { label: "{ }", noField: true, insert: "{§}", tip: "Geschweifte Klammern { } einfügen – für Klassen-, Methoden- und Blockrümpfe", help: "braces" },
-    { label: "( )", insert: "(§)", tip: "Runde Klammern ( ) einfügen – für Parameter und Bedingungen", help: "parens" },
+    { label: "{ }", noField: true, insert: "{§}", tip: "Geschweifte Klammern { } einfügen – für Klassen-, Methoden- und Blockrümpfe · 2× tippen: nur {, 3× tippen: nur }", help: "braces" },
+    { label: "( )", insert: "(§)", tip: "Runde Klammern ( ) einfügen – für Parameter und Bedingungen · 2× tippen: nur (, 3× tippen: nur )", help: "parens" },
     { label: ";", noField: true, insert: ";", tip: "Strichpunkt ; – beendet eine Anweisung", help: "semicolon" },
-    { label: "=", insert: " = ", tip: "Zuweisung = – speichert einen Wert in einer Variablen (am Zeilenende mit Strichpunkt dahinter)", help: "assign" },
-    { label: "\" \"", insert: "\"§\"", tip: "Anführungszeichen \" \" einfügen – für Text (String)", help: "quotes" },
+    { label: "=", insert: " = ", tip: "Zuweisung = – speichert einen Wert in einer Variablen (am Zeilenende mit Strichpunkt dahinter). Direkt hinter <, >, ! oder = entsteht <=, >=, != bzw. ==", help: "assign" },
+    { label: "\" \"", insert: "\"§\"", tip: "Anführungszeichen \" \" einfügen – für Text (String) · 2× tippen: nur ein \"", help: "quotes" },
     { label: ".", insert: ".", tip: "Punkt . – ruft eine Methode oder ein Attribut eines Objekts auf", help: "dot" },
-    { label: "[ ]", insert: "[§]", tip: "Eckige Klammern [ ] einfügen – für Arrays", help: "brackets" },
+    { label: "[ ]", insert: "[§]", tip: "Eckige Klammern [ ] einfügen – für Arrays · 2× tippen: nur [, 3× tippen: nur ]", help: "brackets" },
     { label: "<", insert: "<", tip: "Kleiner als <", help: "lt" },
     { label: ">", insert: ">", tip: "Größer als >", help: "gt" },
     { label: "+", insert: "+", tip: "Plus + – addiert Zahlen oder hängt Texte aneinander", help: "plus" },
@@ -32,9 +33,23 @@ const KEYS: Key[] = [
     { label: "!", insert: "!", tip: "Nicht ! – kehrt eine Bedingung um", help: "not" },
     { label: "&&", insert: " && ", tip: "Und && – beide Bedingungen müssen wahr sein", help: "and" },
     { label: "||", insert: " || ", tip: "Oder || – mindestens eine Bedingung muss wahr sein", help: "or" },
-    { label: "==", insert: " == ", tip: "Vergleich == – prüft, ob zwei Werte gleich sind", help: "equals" },
+    { label: "==", insert: " == ", tip: "Vergleich == – prüft, ob zwei Werte gleich sind · 2× tippen: nur ein =", help: "equals" },
     { label: "++", insert: "++", tip: "++ – erhöht eine Zahl um 1", help: "increment" },
 ];
+
+/**
+ * Mehrfach tippen (wie beim Baustein „public?“): Ein weiterer Tipp auf dieselbe Taste innerhalb von 2 s, ohne dass
+ * dazwischen etwas anderes geschah, ersetzt das zuletzt Eingefügte durch die nächste Variante.
+ * Klammern: 1× beide, 2× nur die öffnende, 3× nur die schließende. „==“: 2× nur ein =.
+ */
+const MULTI_TAP: Record<string, { variants: string[], hint: string }> = {
+    "{ }": { variants: ["{§}", "{§", "}§"], hint: "2× tippen: nur {  ·  3× tippen: nur }" },
+    "( )": { variants: ["(§)", "(§", ")§"], hint: "2× tippen: nur (  ·  3× tippen: nur )" },
+    "[ ]": { variants: ["[§]", "[§", "]§"], hint: "2× tippen: nur [  ·  3× tippen: nur ]" },
+    "\" \"": { variants: ["\"§\"", "\"§"], hint: "2× tippen: nur ein \"" },
+    "==": { variants: ["==", "="], hint: "2× tippen: nur ein =" },
+};
+const MULTI_TAP_MS = 2000;
 
 /** Testmodus für die Tastatur-Behandlung: „?kb=einfach“ schaltet ein, „?kb=normal“ aus (wird gemerkt). */
 function simpleKeyboardMode(): boolean {
@@ -318,12 +333,58 @@ ${rightKeys}
         view.dispatch({ changes: { from: r.from, to: r.to, insert: text }, selection: { anchor: r.from + cursorDelta }, userEvent: "input.type", scrollIntoView: true });
     }
 
+    /** Letzter Tipp auf eine Taste mit Varianten (siehe MULTI_TAP) */
+    private multiTap: { key: number, n: number, time: number, view: EditorView, before: Text, beforeSel: EditorSelection, after: Text, head: number } | null = null;
+
+    /** Taste mit Varianten: beim wiederholten Tippen das zuletzt Eingefügte zurücknehmen und die nächste Variante einfügen */
+    private activateMulti(idx: number, k: Key) {
+        const spec = MULTI_TAP[k.label], view = this.target, m = this.multiTap;
+        let n = 0;
+        if (m && m.key == idx && m.view == view && Date.now() - m.time < MULTI_TAP_MS
+            && view.state.doc === m.after && view.state.selection.main.head == m.head) {
+            n = (m.n + 1) % spec.variants.length;
+            // zurücknehmen: nur den geänderten Abschnitt (gemeinsamer Anfang und gemeinsames Ende bleiben)
+            const a = m.before.toString(), b = m.after.toString();
+            let p = 0; while (p < a.length && p < b.length && a[p] == b[p]) p++;
+            let q = 0; while (q < a.length - p && q < b.length - p && a[a.length - 1 - q] == b[b.length - 1 - q]) q++;
+            view.dispatch({ changes: { from: p, to: b.length - q, insert: a.slice(p, a.length - q) }, selection: m.beforeSel, userEvent: "input.type" });
+        }
+        const before = view.state.doc, beforeSel = view.state.selection;
+        const v = spec.variants[n];
+        if (k.label == "==") {
+            if (this.field) this.insertSpaced(v); else this.insertText(` ${v} `);
+        } else this.insertText(v);
+        this.multiTap = { key: idx, n, time: Date.now(), view, before, beforeSel, after: view.state.doc, head: view.state.selection.main.head };
+        this.blockContext?.hint(n == 0 ? spec.hint : n + 1 < spec.variants.length ? "nochmal tippen: " + spec.variants[n + 1].replace("§", "") : "nochmal tippen: " + spec.variants[0].replace("§", ""));
+    }
+
+    /**
+     * Taste „=“ direkt hinter <, >, ! oder einem einzelnen = (auch mit Leerzeichen dazwischen): zum Operator
+     * zusammenziehen – a <| → a <= |, a = |; → a == |;
+     */
+    private mergeEquals(): boolean {
+        const view = this.target, st = view.state, sel = st.selection.main;
+        if (!sel.empty) return false;
+        const line = st.doc.lineAt(sel.head);
+        const m = /(^|[^<>!=])([<>!=])[ \t]*$/.exec(st.sliceDoc(line.from, sel.head));
+        if (!m) return false;
+        const from = line.from + m.index + m[1].length;
+        const nextIsSpace = st.sliceDoc(sel.head, sel.head + 1) == " ";
+        // b<| → b <= | (Leerzeichen davor nur hinter Namen, Zahlen, Klammern und Text)
+        const lead = /[\w)\]"']/.test(m[1]) ? " " : "";
+        const insert = lead + m[2] + "=" + (nextIsSpace ? "" : " ");
+        view.dispatch({ changes: { from, to: sel.head, insert }, selection: { anchor: from + insert.length + (nextIsSpace ? 1 : 0) }, userEvent: "input.type", scrollIntoView: true });
+        return true;
+    }
+
     private activate(b: HTMLElement) {
         if (b.dataset.block != null) {
             if (this.blockContext) insertBlock(this.blockContext, BLOCKS[parseInt(b.dataset.block)]);
         } else if (b.dataset.key != null) {
             const k = KEYS[parseInt(b.dataset.key)];
-            if (k.action == "tab") {
+            if (MULTI_TAP[k.label]) this.activateMulti(parseInt(b.dataset.key), k);
+            else if (k.label == "=" && this.mergeEquals()) { /* zum Operator <=, >=, !=, == zusammengezogen */ }
+            else if (k.action == "tab") {
                 // Im Feld: zur nächsten Eingabestelle (z. B. Parameter von equals(…)), sonst nichts
                 if (this.field) { if (hasNextSnippetField(this.field.state)) nextSnippetField(this.field); }
                 else this.editor.indentMore();

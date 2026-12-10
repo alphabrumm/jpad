@@ -128,6 +128,12 @@ Bedienung und Gestaltung.
 - **Dialoge** (ab 700 px Breite) lassen sich an der Griffleiste oder Überschrift verschieben. Sie erscheinen
   immer waagrecht mittig über dem Editorbereich (nicht über dem ganzen Fenster), im oberen Drittel (Abstand oben etwa 10 % der Fensterhöhe, bei sehr hohen Dialogen weniger),
   und höchstens so breit wie der Editor.
+- **Mehrfach tippen in der Hilfsleiste** (wie bei „public?“, innerhalb von 2 s, ohne Zwischenschritt): `( )`, `{ }`, `[ ]`
+  1× beide Klammern, 2× nur die öffnende, 3× nur die schließende; `" "` 2× nur ein Anführungszeichen; `==` 2× nur ein `=`.
+  Ein Hinweis unten zeigt, was der nächste Tipp macht (`MULTI_TAP` in `KeyBar.ts`).
+- **Taste „=“ direkt hinter `<`, `>`, `!` oder `=`** zieht zum Operator zusammen: `b<|` → `b <= |`, `a = |;` → `a == |;`.
+- **Markier-Modus und „//“**: Aus- und Einkommentieren der markierten Zeilen übernimmt der Baustein „// Kommentar“ (pulsiert
+  mit). Den Knopf „//“ in der Hilfsleiste gibt es nur noch ohne sichtbare Bausteinleiste (Handy, Editor auf voller Breite).
 - **Taste „+“** setzt genau ein Leerzeichen davor und eines danach (`a|` → `a + |`).
 - **Taste „=“** der Hilfsleiste setzt am Zeilenende gleich den Strichpunkt dahinter (` = |;`).
 - **Enter** vor `)`, `]`, `}` oder `;` springt hinter alle direkt folgenden Klammern/Strichpunkte und beginnt eine neue

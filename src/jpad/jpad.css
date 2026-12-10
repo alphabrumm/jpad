@@ -3407,3 +3407,7 @@ html.jp-marking .jp-blockpanel .jp-block[data-surround] { animation: jp-surround
 .jp-mirror-switch[aria-checked="true"] .jp-switch-knob { background: var(--accent); }
 .jp-mirror-switch[aria-checked="true"] .jp-switch-knob::after { transform: translateX(18px); }
 .jp-mirror-switch[aria-checked="true"] > .jp-icon { color: var(--accent); }
+
+/* Markier-Modus: Aus- und Einkommentieren übernimmt der Baustein „//“ (pulsiert mit). Den Knopf in der Hilfsleiste
+   gibt es nur noch, wo keine Bausteinleiste zu sehen ist (Handy, Editor auf voller Breite). */
+html:not(.phone) .jp-app:not([data-cols="full"]) .jp-keybar.is-marking .jp-keybar-fixed.is-left .jp-key-comment { display: none; }

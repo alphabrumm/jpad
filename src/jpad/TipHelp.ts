@@ -37,7 +37,8 @@ export const HELP: Record<string, Help> = {
             { caption: "Einfaches Beispiel", code: "public class Auto {\n    Integer tankinhalt;\n}" },
             { caption: "Etwas anspruchsvoller", code: "void tanken(Integer liter) {\n    if (liter > 0) {\n        tankinhalt = tankinhalt + liter;\n    }\n}" }
         ],
-        warn: "Zu jeder `{` gehört genau eine `}`. Fehlt eine, meldet der Compiler den Fehler oft erst ganz am Ende der Datei – also dort suchen, wo der Block eigentlich enden sollte."
+        warn: "Zu jeder `{` gehört genau eine `}`. Fehlt eine, meldet der Compiler den Fehler oft erst ganz am Ende der Datei – also dort suchen, wo der Block eigentlich enden sollte.",
+        note: "Nur eine Klammer? **2× tippen** setzt nur `{`, **3× tippen** nur `}`."
     },
     parens: {
         title: "( )", kind: "Klammern", code: true,
@@ -46,7 +47,8 @@ export const HELP: Record<string, Help> = {
             { caption: "Methodenaufruf und Bedingung", code: "auto.tanken(20);\nif (tankinhalt < 5) { ... }" },
             { caption: "Rechenreihenfolge", code: "Integer mittel = (a + b) / 2;" }
         ],
-        warn: "Auch eine Methode ohne Parameter braucht beim Aufruf die Klammern: `auto.hupen();` – ohne `()` erkennt Java keinen Methodenaufruf."
+        warn: "Auch eine Methode ohne Parameter braucht beim Aufruf die Klammern: `auto.hupen();` – ohne `()` erkennt Java keinen Methodenaufruf.",
+        note: "Nur eine Klammer? **2× tippen** setzt nur `(`, **3× tippen** nur `)`."
     },
     semicolon: {
         title: ";", kind: "Satzzeichen", code: true,
@@ -70,7 +72,8 @@ export const HELP: Record<string, Help> = {
             { caption: "Einfaches Beispiel", code: "String name = \"Anna\";" },
             { caption: "Text und Wert verbinden", code: "println(\"Hallo \" + name + \"!\");" }
         ],
-        warn: "`\"name\"` ist der Text name, `name` ist die Variable. Ein einzelnes Zeichen (Character) steht in einfachen Hochkommas: `'a'`."
+        warn: "`\"name\"` ist der Text name, `name` ist die Variable. Ein einzelnes Zeichen (Character) steht in einfachen Hochkommas: `'a'`.",
+        note: "Nur ein Anführungszeichen? **2× tippen**."
     },
     dot: {
         title: ".", kind: "Punktnotation", code: true,
@@ -88,7 +91,8 @@ export const HELP: Record<string, Help> = {
             { caption: "Array anlegen und füllen", code: "Integer[] noten = new Integer[3];\nnoten[0] = 2;\nnoten[1] = 3;\nnoten[2] = 1;" },
             { caption: "Alle Elemente durchgehen", code: "for (Integer i = 0; i < noten.length; i++) {\n    println(noten[i]);\n}" }
         ],
-        warn: "Der Index beginnt bei **0**. Ein Array mit 3 Elementen hat die Indizes 0, 1, 2 – `noten[3]` gibt es nicht (ArrayIndexOutOfBoundsException)."
+        warn: "Der Index beginnt bei **0**. Ein Array mit 3 Elementen hat die Indizes 0, 1, 2 – `noten[3]` gibt es nicht (ArrayIndexOutOfBoundsException).",
+        note: "Nur eine Klammer? **2× tippen** setzt nur `[`, **3× tippen** nur `]`."
     },
     lt: {
         title: "<", kind: "Vergleich", code: true,
@@ -187,7 +191,8 @@ export const HELP: Record<string, Help> = {
             { caption: "Zahlen vergleichen", code: "if (punkte == 100) {\n    println(\"Volle Punktzahl!\");\n}" },
             { caption: "Texte vergleichen", code: "if (name.equals(\"Anna\")) { ... }" }
         ],
-        warn: "`==` (vergleichen) nicht mit `=` (zuweisen) verwechseln! Texte (String) vergleicht man mit `equals`, denn `==` prüft bei Objekten nur, ob es **dasselbe** Objekt ist."
+        warn: "`==` (vergleichen) nicht mit `=` (zuweisen) verwechseln! Texte (String) vergleicht man mit `equals`, denn `==` prüft bei Objekten nur, ob es **dasselbe** Objekt ist.",
+        note: "**2× tippen** macht daraus ein einzelnes `=`. Für `<=`, `>=` und `!=` erst `<`, `>` bzw. `!` und dann `=` tippen."
     },
     increment: {
         title: "++", kind: "Erhöhen", code: true,
