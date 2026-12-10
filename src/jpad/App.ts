@@ -486,7 +486,7 @@ export class App {
                     ${SKINS.map(k => `<button data-skin-choice="${k.id}" data-tip="${k.tip}" aria-label="Theme ${k.label}" title="${k.label}" style="--sw-bg:${k.bg};--sw-fg:${k.fg}"><span class="jp-skin-swatch">${icon(k.icon)}</span></button>`).join("")}
                 </div>
                 <button class="jp-mirror-switch" data-ref="mirrorSwitch" role="switch" aria-checked="false"
-                    data-tip="Lefty Mirror: Code rechts, Bausteine am rechten Rand (bequem mit der rechten Hand), Lernpfad, Ausgabe und Diagramm links">
+                    data-tip="Lefty Mirror (für Linkshänder): Bausteine am linken Rand, Code daneben, Lernpfad, Ausgabe und Diagramm rechts">
                     ${icon("mirror")}<span>Lefty Mirror</span><span class="jp-switch-knob" aria-hidden="true"></span>
                 </button>
                 <div class="jp-setting-row">
@@ -691,7 +691,7 @@ export class App {
             setBtn(this.el.blocksLayoutBtn, v.blocksWide ? "shrink" : "expand",
                 v.blocksWide ? "Bausteinleiste ganz schmal anzeigen (nur Symbole)" : "Bausteinleiste breit anzeigen");
 
-            this.el.mirrorSwitch.setAttribute("aria-checked", String(this.mirrored()));
+            this.el.mirrorSwitch.setAttribute("aria-checked", String(!this.mirrored()));
             const sideWord = this.mirrored() ? "links" : "rechts";
             const editorOpen = m == "editorWide" || m == "editorFull";
             setBtn(this.el.layoutBtn, editorOpen ? "shrink" : "expand",
@@ -2442,12 +2442,15 @@ export class App {
     /** Das Symbol zeigt, was beim nächsten Tippen kommt. */
     // ------------------------------------------------ Ganz schmale Bausteinleiste
 
-    /** Lefty Mirror: Code rechts, Bausteinleiste am rechten Rand, Lernpfad/Ausgabe/Diagramm links (gemerkt in jpadblox.mirror) */
+    /**
+     * Standard (Rechtshänder): Lernpfad/Ausgabe/Diagramm links, Code in der Mitte, Bausteinleiste am rechten Rand
+     * (data-mirror="true"). Schalter „Lefty Mirror“ (gemerkt in jpadblox.lefty): Bausteine links, Ansicht rechts.
+     */
     private mirrored(): boolean {
-        try { return localStorage.getItem("jpadblox.mirror") == "1"; } catch (e) { return false; }
+        try { return localStorage.getItem("jpadblox.lefty") != "1"; } catch (e) { return true; }
     }
     private setMirror(on: boolean) {
-        try { localStorage.setItem("jpadblox.mirror", on ? "1" : "0"); } catch (e) { }
+        try { localStorage.setItem("jpadblox.lefty", on ? "0" : "1"); } catch (e) { }
         this.root.dataset.mirror = String(on);
         this.applyLayout?.();
     }

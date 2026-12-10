@@ -142,11 +142,12 @@ Bedienung und Gestaltung.
   eine ausführliche Hilfe mit Beispielen und „Achtung“-Hinweisen auf typische Denkfehler (Texte in `TipHelp.ts`). Die Glühbirne rechts neben dem Trennstrich der Kopfzeile weist darauf hin (auf dem iPhone ausgeblendet).
 - **Ansicht „Achtung“** (früher „Probleme“): Fehler im Code und Kommentare der Lehrkraft.
 - **Zwei Layouts**: nebeneinander (iPad quer, Laptop) oder mit Reitern Code/Ausgabe/Achtung (Handy, iPad hoch). Im iPad-Hochformat stehen die Bausteine in der Ansicht „Code“ links neben dem Editor.
-- **Lefty Mirror** (Menü → Darstellung, Schalter): spiegelt die Spalten für Rechtshänder – Ansicht (Lernpfad, Ausgabe,
-  Variablen, Diagramm, Achtung) links, Editor in der Mitte, Bausteinleiste am rechten Rand (auch im iPad-Hochformat rechts
-  neben dem Editor). Umsetzung rein per CSS (`data-mirror` → `.jp-main { direction: rtl }`), alle Breiten-Modi bleiben gleich;
-  Zuklapp-Pfeile zeigen nach rechts. Gemerkt in `jpadblox.mirror`, Standard aus. Stand vor dem Umbau: Zweig
-  `backup-2026-12-10-vor-lefty` (Code) und `webspace-build-backup-2026-12-10` (fertiges Webspace-ZIP).
+- **Spaltenanordnung für Rechtshänder (Standard)**: Ansicht (Lernpfad, Ausgabe, Variablen, Diagramm, Achtung) links,
+  Editor in der Mitte, Bausteinleiste am rechten Rand (auch im iPad-Hochformat rechts neben dem Editor). Umsetzung rein per
+  CSS (`data-mirror="true"` → `.jp-main { direction: rtl }`), alle Breiten-Modi bleiben gleich; Zuklapp-Pfeile zeigen nach rechts.
+  **Lefty Mirror** (Menü → Darstellung, Schalter, gemerkt in `jpadblox.lefty`): die frühere Anordnung – Bausteine links,
+  Ansicht rechts. Stand vor dem Umbau: Zweig `backup-2026-12-10-vor-lefty` (Code) und `webspace-build-backup-2026-12-10`
+  (fertiges Webspace-ZIP).
 - **Hell, Dunkel oder automatisch** nach Systemeinstellung.
 - **Themes** über den Knopf rechts neben der Glühbirne: Standard → Flach (Einhorn-Symbol; weiß und blau, feine Linien,
   spitze Ecken; folgt Hell/Dunkel: dunkel mit Navy-Hintergrund, weißen Rändern und Hacker-Schriftfarben) → Hacker (schwarz, Neon-Grün) → Standard. Beide nutzen Chakra Petch und Share Tech Mono (Google Fonts,
