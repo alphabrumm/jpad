@@ -485,6 +485,10 @@ export class App {
                 <div class="jp-skin-picker" data-ref="skinPicker" role="group" aria-label="Theme">
                     ${SKINS.map(k => `<button data-skin-choice="${k.id}" data-tip="${k.tip}" aria-label="Theme ${k.label}" title="${k.label}" style="--sw-bg:${k.bg};--sw-fg:${k.fg}"><span class="jp-skin-swatch">${icon(k.icon)}</span></button>`).join("")}
                 </div>
+                <button class="jp-mirror-switch" data-ref="mirrorSwitch" role="switch" aria-checked="false"
+                    data-tip="Lefty Mirror: Code rechts, Bausteine am rechten Rand (bequem mit der rechten Hand), Lernpfad, Ausgabe und Diagramm links">
+                    ${icon("mirror")}<span>Lefty Mirror</span><span class="jp-switch-knob" aria-hidden="true"></span>
+                </button>
                 <div class="jp-setting-row">
                     <span>Schriftgröße</span>
                     <div class="jp-stepper">
@@ -635,6 +639,8 @@ export class App {
 
         this.el.themeSwitch.querySelectorAll<HTMLElement>("[data-theme-choice]").forEach(b =>
             b.addEventListener("click", () => this.setThemeChoice(<ThemeChoice>b.dataset.themeChoice)));
+        this.el.mirrorSwitch.addEventListener("click", () => this.setMirror(!this.mirrored()));
+        this.root.dataset.mirror = String(this.mirrored());
         this.el.fontSmaller.addEventListener("click", () => this.changeFontSize(-1));
         this.el.fontBigger.addEventListener("click", () => this.changeFontSize(+1));
         this.el.speedSwitch.querySelectorAll<HTMLElement>("[data-speed]").forEach(b =>
@@ -685,15 +691,17 @@ export class App {
             setBtn(this.el.blocksLayoutBtn, v.blocksWide ? "shrink" : "expand",
                 v.blocksWide ? "Bausteinleiste ganz schmal anzeigen (nur Symbole)" : "Bausteinleiste breit anzeigen");
 
+            this.el.mirrorSwitch.setAttribute("aria-checked", String(this.mirrored()));
+            const sideWord = this.mirrored() ? "links" : "rechts";
             const editorOpen = m == "editorWide" || m == "editorFull";
             setBtn(this.el.layoutBtn, editorOpen ? "shrink" : "expand",
-                editorOpen ? "Verkleinern: zurück zur Ansicht von vorher" : "Editor vergrößern (Ansicht rechts ausblenden)");
+                editorOpen ? "Verkleinern: zurück zur Ansicht von vorher" : `Editor vergrößern (Ansicht ${sideWord} ausblenden)`);
             setBtn(this.el.editorFullBtn, "fit", "Editor auf volle Fensterbreite", m == "editorWide");
 
             const infoOpen = m == "infoWide" || m == "infoFull";
             setBtn(this.el.sideLayoutBtn, infoOpen ? "shrink" : "expand",
-                infoOpen ? "Verkleinern: zurück zur Ansicht von vorher" : "Ansicht rechts vergrößern");
-            setBtn(this.el.sideFullBtn, "fit", "Ansicht rechts auf volle Fensterbreite", m == "infoWide");
+                infoOpen ? "Verkleinern: zurück zur Ansicht von vorher" : `Ansicht ${sideWord} vergrößern`);
+            setBtn(this.el.sideFullBtn, "fit", `Ansicht ${sideWord} auf volle Fensterbreite`, m == "infoWide");
 
             this.setView(this.view);
             this.alignBulbSoon();
@@ -782,6 +790,8 @@ export class App {
             fold.classList.add("is-aligned");
             fold.style.left = ((bulb.right + skin.left) / 2 - fold.offsetWidth / 2 - br.left) + "px";
         };
+        // Lefty Mirror: Code steht rechts, die Bearbeiten-Knöpfe reihen sich einfach ein
+        if (this.root.dataset.mirror == "true") { centerFold(); return; }
         if (this.root.dataset.layout != "split" || getComputedStyle(g).display == "none") { centerFold(); return; }
         const codeEl = this.root.querySelector(".jp-pane-code"), sideEl = this.root.querySelector(".jp-pane-side");
         if (!codeEl || !sideEl) { centerFold(); return; }   // Oberfläche noch nicht fertig aufgebaut
@@ -2431,6 +2441,16 @@ export class App {
 
     /** Das Symbol zeigt, was beim nächsten Tippen kommt. */
     // ------------------------------------------------ Ganz schmale Bausteinleiste
+
+    /** Lefty Mirror: Code rechts, Bausteinleiste am rechten Rand, Lernpfad/Ausgabe/Diagramm links (gemerkt in jpadblox.mirror) */
+    private mirrored(): boolean {
+        try { return localStorage.getItem("jpadblox.mirror") == "1"; } catch (e) { return false; }
+    }
+    private setMirror(on: boolean) {
+        try { localStorage.setItem("jpadblox.mirror", on ? "1" : "0"); } catch (e) { }
+        this.root.dataset.mirror = String(on);
+        this.applyLayout?.();
+    }
 
     private blocksTiny(): boolean {
         try { return localStorage.getItem("jpadblox.blocksTiny") == "1"; } catch (e) { return false; }

@@ -3376,3 +3376,34 @@ html.jp-marking .jp-blockpanel .jp-block[data-surround] { animation: jp-surround
 .jp-cheat-bar { display: flex; align-items: center; gap: 8px; padding: 4px 6px 4px 14px; background: var(--surface, #fff); border-bottom: 1px solid var(--line); color: var(--ink); }
 .jp-cheat-bar b { flex: 1; font-size: 15px; }
 .jp-cheat-box iframe { flex: 1; width: 100%; border: 0; display: block; }
+
+/* ---------- Lefty Mirror (Menü → Darstellung) ----------
+   Spiegelt die Spalten: Ansicht (Lernpfad, Ausgabe, Diagramm …) links, Editor in der Mitte, Bausteinleiste am
+   rechten Rand – bequem mit der rechten Hand. Alle Breiten-Modi (data-cols) bleiben gleich, das Gitter läuft nur
+   von rechts nach links; in den Bereichen selbst bleibt alles links nach rechts. */
+.jp-app[data-mirror="true"] .jp-main { direction: rtl; }
+.jp-app[data-mirror="true"] .jp-main > * { direction: ltr; }
+/* Kopf „Bausteine“: Zuklapp-Pfeil außen am rechten Rand, Pfeile zeigen nach rechts */
+.jp-app[data-mirror="true"] .jp-pane-blocks .jp-panehead { flex-direction: row-reverse; padding-left: 0; padding-right: 12px; }
+.jp-app[data-mirror="true"][data-bwide="false"] .jp-pane-blocks .jp-panehead { padding-right: 8px; }
+.jp-app[data-mirror="true"] .jp-pane-blocks .jp-panehead-title { text-align: right; }
+.jp-app[data-mirror="true"] .jp-blocks-fold { margin: 0 4px 0 8px; }
+.jp-app[data-mirror="true"] :is(.jp-blocks-fold, .jp-blocks-restore) .jp-icon { transform: scaleX(-1); }
+
+/* Schalter im Menü */
+.jp-mirror-switch {
+    display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 12px; padding: 8px 10px;
+    border-radius: var(--radius-s); background: var(--surface-2); color: var(--ink); font-weight: 700; text-align: left;
+}
+.jp-mirror-switch > span:not(.jp-switch-knob) { flex: 1; }
+.jp-switch-knob {
+    position: relative; flex: none; width: 44px; height: 26px; border-radius: 13px;
+    background: color-mix(in srgb, var(--ink-2) 35%, transparent); transition: background .2s;
+}
+.jp-switch-knob::after {
+    content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
+    background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); transition: transform .2s;
+}
+.jp-mirror-switch[aria-checked="true"] .jp-switch-knob { background: var(--accent); }
+.jp-mirror-switch[aria-checked="true"] .jp-switch-knob::after { transform: translateX(18px); }
+.jp-mirror-switch[aria-checked="true"] > .jp-icon { color: var(--accent); }

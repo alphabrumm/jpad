@@ -75,6 +75,7 @@ const paths: Record<string, string> = {
     blocks: '<path d="M4 9h3.5a2.5 2.5 0 1 1 5 0H16v3.5a2.5 2.5 0 1 1 0 5V21H4z"/><path d="M16 9V4h-5"/>',
     lineAdd: '<path d="M4 6h16M4 18h9"/><path d="M4 12h9"/><path class="jp-ic-plus" d="M18 9v8M14 13h8"/>',
     lineDelete: '<path d="M4 6h16M4 18h9"/><path d="M4 12h9"/><path class="jp-ic-minus" d="M14.5 10l6 6M20.5 10l-6 6"/>',
+    mirror: '<rect x="3" y="5" width="6" height="14" rx="1.5"/><rect x="15" y="5" width="6" height="14" rx="1.5"/><path d="M12 3v2.5M12 9.5v5M12 18.5v2.5"/>',
     split: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M13 4v16"/>',
 };
 
