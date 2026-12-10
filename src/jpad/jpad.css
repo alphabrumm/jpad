@@ -3425,3 +3425,23 @@ html:not(.phone) .jp-app[data-mirror="true"] .jp-keybar-main .jp-keybar-fixed.is
     margin-left: 0; margin-right: 4px; padding-left: 5px; padding-right: 8px;
     border-left: 0; border-right: 1px solid color-mix(in srgb, var(--ink-2) 40%, transparent);
 }
+
+/* ---------- Griff zwischen Editor und Ansicht: Breite frei ziehen (wie Split View am iPad) ----------
+   Spaltenbreite der Ansicht kommt aus --side-col (App.applySideWidth); Doppeltippen = Standardbreite. */
+.jp-app[data-layout="split"][data-cols="default"] .jp-main { grid-template-columns: auto minmax(0, 1fr) var(--side-col, 20%); }
+.jp-split-handle {
+    position: absolute; z-index: 6; width: 28px; margin-left: -14px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: col-resize; touch-action: none; -webkit-user-select: none; user-select: none;
+}
+.jp-split-handle[hidden] { display: none; }
+.jp-split-handle > span {
+    width: 6px; height: 56px; border-radius: 3px;
+    background: color-mix(in srgb, var(--ink-2) 45%, transparent);
+    transition: background .15s, height .15s, width .15s;
+}
+.jp-split-handle:active > span, .jp-app.is-resizing .jp-split-handle > span { background: var(--accent); height: 80px; width: 7px; }
+@media (hover: hover) { .jp-split-handle:hover > span { background: var(--accent); } }
+/* Beim Ziehen: Lernpfad-Fenster und Ausgabe nehmen den Finger nicht weg, kein Markieren von Text */
+.jp-app.is-resizing iframe, .jp-app.is-resizing canvas, .jp-app.is-resizing .jp-pane { pointer-events: none; }
+.jp-app.is-resizing { -webkit-user-select: none; user-select: none; cursor: col-resize; }

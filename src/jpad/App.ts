@@ -436,6 +436,7 @@ export class App {
                 <div class="jp-diagram" data-ref="diagram"></div>
                 <div class="jp-problems" data-ref="problems"></div>
             </section>
+            <div class="jp-split-handle" data-ref="splitHandle" role="separator" aria-orientation="vertical" aria-label="Breite der Ansicht ändern" data-tip="Ziehen: Breite der Ansicht ändern · Doppeltippen: Standardbreite" hidden><span></span></div>
         </main>
 
         <nav class="jp-bottomnav" aria-label="Ansicht">
@@ -674,16 +675,17 @@ export class App {
             const stored = this.getViewState();
             // JPadBlox: Die ganz breite Bausteinleiste ist abgeschaltet (Code bleibt, siehe BLOCKS_WIDE_ENABLED)
             const v: ViewState = { ...stored, blocksWide: BLOCKS_WIDE_ENABLED && stored.blocksWide };
+            // Früher „Ansicht vergrößert“: die Breite stellt jetzt der Griff ein
+            if (v.mode == "infoWide") v.mode = "normal";
             const m = v.mode;
             const cols =
                 m == "editorFull" ? "full" :
                 m == "editorWide" ? (v.blocksWide ? "edit-w" : "edit-n") :
-                m == "infoWide" ? "info" :
                 m == "infoFull" ? "infofull" :
                 v.blocksWide ? "blocks" : "default";
             this.root.dataset.wide = String(mq.matches);
             this.root.dataset.cols = cols;
-            this.root.dataset.bwide = String(v.blocksWide && m != "infoWide");
+            this.root.dataset.bwide = String(v.blocksWide);
             // JPadBlox: ganz schmale Bausteinleiste (nur Kurzzeichen)
             this.root.dataset.btiny = String(this.blocksTiny() && this.root.dataset.bwide != "true");
             this.root.dataset.layout = mq.matches && m != "editorFull" ? "split" : "tabs";
@@ -698,10 +700,10 @@ export class App {
                 editorOpen ? "Verkleinern: zurück zur Ansicht von vorher" : `Editor vergrößern (Ansicht ${sideWord} ausblenden)`);
             setBtn(this.el.editorFullBtn, "fit", "Editor auf volle Fensterbreite", m == "editorWide");
 
-            const infoOpen = m == "infoWide" || m == "infoFull";
-            setBtn(this.el.sideLayoutBtn, infoOpen ? "shrink" : "expand",
-                infoOpen ? "Verkleinern: zurück zur Ansicht von vorher" : `Ansicht ${sideWord} vergrößern`);
-            setBtn(this.el.sideFullBtn, "fit", `Ansicht ${sideWord} auf volle Fensterbreite`, m == "infoWide");
+            // Ansicht: Breite per Griff; ein Knopf für volle Fensterbreite, dort einer zum Verkleinern
+            setBtn(this.el.sideLayoutBtn, "shrink", "Verkleinern: zurück zur Ansicht von vorher", m == "infoFull");
+            setBtn(this.el.sideFullBtn, "expand", `Ansicht ${sideWord} auf volle Fensterbreite`, m != "infoFull");
+            this.applySideWidth();
 
             this.setView(this.view);
             this.alignBulbSoon();
@@ -728,16 +730,17 @@ export class App {
             return { mode: "editorWide", blocksWide: v.blocksWide, before: { mode: v.mode, blocksWide: v.blocksWide } };
         });
         layoutButton(this.el.editorFullBtn, v => ({ ...v, mode: "editorFull" }));
-        layoutButton(this.el.sideLayoutBtn, v =>
-            v.mode == "infoWide" || v.mode == "infoFull"
-                ? v.before ?? DEFAULT
-                : { mode: "infoWide", blocksWide: false, before: { mode: v.mode, blocksWide: v.blocksWide } });
-        layoutButton(this.el.sideFullBtn, v => ({ ...v, mode: "infoFull" }));
+        layoutButton(this.el.sideLayoutBtn, v => v.before ?? DEFAULT);
+        layoutButton(this.el.sideFullBtn, v => ({ mode: "infoFull", blocksWide: false,
+            before: { mode: v.mode == "infoWide" ? "normal" : v.mode, blocksWide: v.blocksWide } }));
         this.applyLayout = applyLayout;
         applyLayout();
 
+        this.wireSplitHandle();
+
         // Glühbirne im Querformat bündig über dem Code-Editor ausrichten
-        const ro = new ResizeObserver(() => this.alignBulbSoon());
+        const ro = new ResizeObserver(() => { this.alignBulbSoon(); this.placeSplitHandleSoon(); });
+        ro.observe(this.root.querySelector(".jp-pane-side")!);
         ro.observe(this.root.querySelector(".jp-pane-code")!);
         ro.observe(this.root.querySelector(".jp-topbar")!);
         ro.observe(this.el.runTools);
@@ -1639,6 +1642,7 @@ export class App {
         if (this.editorOpen) {
             // Der Editor kommt vom selben Server und speichert seine Entwürfe selbst im Browser
             this.root.dataset.lernpfad = "1";
+            this.applySideWidth();
             const frame = document.createElement("iframe");
             frame.className = "jp-lernpfad-frame";
             frame.title = "Lernpfad-Editor";
@@ -1649,6 +1653,7 @@ export class App {
         }
         if (html) {
             this.root.dataset.lernpfad = "1";
+            this.applySideWidth();
             const frame = document.createElement("iframe");
             frame.className = "jp-lernpfad-frame";
             frame.title = "Lernpfad";
@@ -1670,6 +1675,7 @@ export class App {
             }
         } else {
             delete this.root.dataset.lernpfad;
+            this.applySideWidth();
             if (this.sideView == "lernpfad") {
                 this.sideView = "output";
                 this.setView(this.view == "lernpfad" ? "output" : this.view);
@@ -1735,10 +1741,10 @@ export class App {
      * „Verkleinern“ führt zurück zur Ansicht von vorher.
      */
     private showLernpfadLayout() {
+        // Lernpfad sichtbar machen; seine Breite ist die zuletzt gezogene (für Projekte mit Lernpfad eigens gemerkt)
         const v = this.getViewState();
-        if (v.mode == "infoWide" && !v.blocksWide) return;
-        const before = v.mode == "infoWide" || v.mode == "infoFull" ? v.before : { mode: v.mode, blocksWide: v.blocksWide };
-        this.setViewState({ mode: "infoWide", blocksWide: false, before: before ?? { mode: "normal", blocksWide: false } });
+        if (v.mode == "infoFull" || (v.mode == "normal" && !v.blocksWide)) { this.applyLayout(); return; }
+        this.setViewState({ mode: "normal", blocksWide: false });
         this.applyLayout();
     }
 
@@ -2441,6 +2447,93 @@ export class App {
 
     /** Das Symbol zeigt, was beim nächsten Tippen kommt. */
     // ------------------------------------------------ Ganz schmale Bausteinleiste
+
+    // ------------------------------------------------ Griff zwischen Editor und Ansicht (Breite frei ziehen)
+
+    /** Gemerkte Breite der Ansicht (Anteil an der Breite des Hauptbereichs) – mit und ohne Lernpfad getrennt */
+    private sideWidthKey() { return this.root.dataset.lernpfad ? "jpadblox.sideW.lp" : "jpadblox.sideW"; }
+    private sideWidth(): number | null {
+        try { const f = parseFloat(localStorage.getItem(this.sideWidthKey()) ?? ""); return f > 0 && f < 1 ? f : null; } catch (e) { return null; }
+    }
+    /** Spaltenbreite der Ansicht ins Gitter schreiben (ohne gemerkten Wert: mit Lernpfad so breit wie der Editor, sonst 20 %) */
+    applySideWidth(f: number | null = this.sideWidth()) {
+        const main = this.root.querySelector<HTMLElement>(".jp-main");
+        if (!main) return;
+        const col = f == null ? (this.root.dataset.lernpfad ? "minmax(0, 1fr)" : "20%")
+            // nie schmaler als 240 px und immer genug Platz für Bausteine und Editor
+            : `max(240px, min(${(f * 100).toFixed(2)}%, calc(100% - 520px)))`;
+        main.style.setProperty("--side-col", col);
+        this.placeSplitHandleSoon();
+    }
+
+    private handleFrame = 0;
+    placeSplitHandleSoon() {
+        cancelAnimationFrame(this.handleFrame);
+        this.handleFrame = requestAnimationFrame(() => this.placeSplitHandle());
+    }
+
+    /** Griff mittig in die Lücke zwischen Editor und Ansicht setzen (nur nebeneinander, beide sichtbar) */
+    private placeSplitHandle() {
+        const h = this.el.splitHandle, main = this.root.querySelector<HTMLElement>(".jp-main");
+        const sideEl = this.root.querySelector(".jp-pane-side"), codeEl = this.root.querySelector(".jp-pane-code");
+        if (!h || !main || !sideEl || !codeEl) return;
+        const side = sideEl.getBoundingClientRect(), code = codeEl.getBoundingClientRect();
+        const show = this.root.dataset.layout == "split" && this.root.dataset.cols == "default" && side.width > 0 && code.width > 0;
+        h.hidden = !show;
+        if (!show) return;
+        const m = main.getBoundingClientRect();
+        const mirror = this.root.dataset.mirror == "true";
+        const x = mirror ? (side.right + code.left) / 2 : (code.right + side.left) / 2;
+        h.style.left = (x - m.left) + "px";
+        h.style.top = (side.top - m.top) + "px";
+        h.style.height = side.height + "px";
+    }
+
+    private wireSplitHandle() {
+        const h = this.el.splitHandle;
+        let drag: number | null = null, frac: number | null = null, lastTap = 0;
+        const fracAt = (x: number) => {
+            const main = this.root.querySelector<HTMLElement>(".jp-main")!, m = main.getBoundingClientRect();
+            const cs = getComputedStyle(main);
+            const left = m.left + parseFloat(cs.paddingLeft), right = m.right - parseFloat(cs.paddingRight);
+            const inner = right - left;
+            const mirror = this.root.dataset.mirror == "true";
+            const sideW = (mirror ? x - left : right - x) - 5;   // halbe Lücke
+            const blocks = this.root.querySelector(".jp-pane-blocks")!.getBoundingClientRect().width;
+            const max = inner - blocks - 20 - 300;               // Editor mindestens 300 px
+            return Math.max(240, Math.min(max, sideW)) / inner;
+        };
+        h.addEventListener("pointerdown", e => {
+            e.preventDefault();
+            const now = Date.now();
+            if (now - lastTap < 350) {   // Doppeltippen: Standardbreite
+                try { localStorage.removeItem(this.sideWidthKey()); } catch (err) { }
+                this.applySideWidth(null);
+                window.dispatchEvent(new Event("resize"));
+                lastTap = 0;
+                return;
+            }
+            lastTap = now;
+            drag = e.pointerId;
+            h.setPointerCapture(e.pointerId);
+            this.root.classList.add("is-resizing");
+        });
+        h.addEventListener("pointermove", e => {
+            if (drag == null || e.pointerId != drag) return;
+            frac = fracAt(e.clientX);
+            this.applySideWidth(frac);
+        });
+        const end = (e: PointerEvent) => {
+            if (drag == null || e.pointerId != drag) return;
+            drag = null;
+            this.root.classList.remove("is-resizing");
+            if (frac != null) { try { localStorage.setItem(this.sideWidthKey(), String(frac)); } catch (err) { } }
+            frac = null;
+            window.dispatchEvent(new Event("resize"));   // Ausgabe, Diagramm usw. passen sich an
+        };
+        h.addEventListener("pointerup", end);
+        h.addEventListener("pointercancel", end);
+    }
 
     /**
      * Standard (Rechtshänder): Lernpfad/Ausgabe/Diagramm links, Code in der Mitte, Bausteinleiste am rechten Rand

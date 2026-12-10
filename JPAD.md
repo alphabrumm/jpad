@@ -91,7 +91,7 @@ Bedienung und Gestaltung.
   (Projektdatei, auch kombinierbar). Die Adresse darf relativ zu JPad sein (z. B. `?lernpfad=lernpfade/schaf.json`).
   Beim ersten Aufruf entsteht ein neues Projekt; derselbe Link öffnet später dieses Projekt mit dem Stand des Schülers.
   Fremde Server müssen das Laden erlauben (CORS, z. B. GitHub Pages); sonst wird eine HTML-Seite direkt von ihrer
-  Adresse angezeigt (nur online). Projekte mit Lernpfad starten mit schmaler Bausteinleiste und breiter Ansicht rechts.
+  Adresse angezeigt (nur online). Projekte mit Lernpfad starten mit dem Lernpfad in der Ansicht (Breite wie zuletzt gezogen).
 - **Umbenennen** (Stift links neben Rückgängig): Variable, Methode oder Klasse aus einer Liste wählen (sortiert nach
   Variablen, Methoden, Klassen, jeweils alphabetisch) und überall im Projekt umbenennen. Nutzt die Verwendungsstellen
   des Compilers (`src/jpad/Refactor.ts`); heißt eine Datei wie die umbenannte Klasse, wird sie mit umbenannt.
@@ -147,6 +147,11 @@ Bedienung und Gestaltung.
   (der Button wird dabei nicht ausgelöst). Zeichen und Operatoren der Hilfsleiste, Schritt und Haltepunkt bekommen
   eine ausführliche Hilfe mit Beispielen und „Achtung“-Hinweisen auf typische Denkfehler (Texte in `TipHelp.ts`). Die Glühbirne rechts neben dem Trennstrich der Kopfzeile weist darauf hin (auf dem iPhone ausgeblendet).
 - **Ansicht „Achtung“** (früher „Probleme“): Fehler im Code und Kommentare der Lehrkraft.
+- **Breite der Ansicht frei ziehen** (Querformat): Griff (senkrechter Strich) in der Lücke zwischen Editor und Ansicht, wie
+  Split View am iPad. Gemerkt als Anteil der Fensterbreite, getrennt für Projekte mit Lernpfad (`jpadblox.sideW.lp`,
+  Standard: so breit wie der Editor) und ohne (`jpadblox.sideW`, Standard 20 %); mindestens 240 px, Editor mindestens 300 px.
+  Doppeltippen auf den Griff = Standardbreite. Beim Ziehen nehmen Lernpfad-iframe und Ausgabe keine Berührungen an.
+  In der Kopfzeile der Ansicht bleibt nur „volle Fensterbreite“ (dort „Verkleinern“); die feste Stufe „breit“ (infoWide) entfällt.
 - **Zwei Layouts**: nebeneinander (iPad quer, Laptop) oder mit Reitern Code/Ausgabe/Achtung (Handy, iPad hoch). Im iPad-Hochformat stehen die Bausteine in der Ansicht „Code“ links neben dem Editor.
 - **Spaltenanordnung für Rechtshänder (Standard)**: Ansicht (Lernpfad, Ausgabe, Variablen, Diagramm, Achtung) links,
   Editor in der Mitte, Bausteinleiste am rechten Rand (auch im iPad-Hochformat rechts neben dem Editor). Umsetzung rein per
