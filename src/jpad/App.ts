@@ -487,8 +487,8 @@ export class App {
                     ${SKINS.map(k => `<button data-skin-choice="${k.id}" data-tip="${k.tip}" aria-label="Theme ${k.label}" title="${k.label}" style="--sw-bg:${k.bg};--sw-fg:${k.fg}"><span class="jp-skin-swatch">${icon(k.icon)}</span></button>`).join("")}
                 </div>
                 <button class="jp-mirror-switch" data-ref="mirrorSwitch" role="switch" aria-checked="false"
-                    data-tip="Lefty Mirror (für Linkshänder): Bausteine am linken Rand, Code daneben, Lernpfad, Ausgabe und Diagramm rechts">
-                    ${icon("mirror")}<span>Lefty Mirror</span><span class="jp-switch-knob" aria-hidden="true"></span>
+                    data-tip="Lefty (für Linkshänder): Bausteine am linken Rand, Code daneben, Lernpfad, Ausgabe und Diagramm rechts">
+                    ${icon("mirror")}<span class="jp-mirror-text"><span>Lefty</span><small>Gespiegelt für Bedienung mit links</small></span><span class="jp-switch-knob" aria-hidden="true"></span>
                 </button>
                 <div class="jp-setting-row">
                     <span>Schriftgröße</span>
@@ -793,7 +793,7 @@ export class App {
             fold.classList.add("is-aligned");
             fold.style.left = ((bulb.right + skin.left) / 2 - fold.offsetWidth / 2 - br.left) + "px";
         };
-        // Lefty Mirror: Code steht rechts, die Bearbeiten-Knöpfe reihen sich einfach ein
+        // Rechtshänder-Layout: Code steht rechts, die Bearbeiten-Knöpfe reihen sich einfach ein
         if (this.root.dataset.mirror == "true") { centerFold(); return; }
         if (this.root.dataset.layout != "split" || getComputedStyle(g).display == "none") { centerFold(); return; }
         const codeEl = this.root.querySelector(".jp-pane-code"), sideEl = this.root.querySelector(".jp-pane-side");
@@ -2537,7 +2537,7 @@ export class App {
 
     /**
      * Standard (Rechtshänder): Lernpfad/Ausgabe/Diagramm links, Code in der Mitte, Bausteinleiste am rechten Rand
-     * (data-mirror="true"). Schalter „Lefty Mirror“ (gemerkt in jpadblox.lefty): Bausteine links, Ansicht rechts.
+     * (data-mirror="true"). Schalter „Lefty“ (gemerkt in jpadblox.lefty): Bausteine links, Ansicht rechts.
      */
     private mirrored(): boolean {
         try { return localStorage.getItem("jpadblox.lefty") != "1"; } catch (e) { return true; }
