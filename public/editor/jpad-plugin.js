@@ -107,6 +107,7 @@ export const jpadPlugin = {
         { k: 'solution', l: 'Lösung zum Aufdecken (leer = keine)', t: 'text' },
         { k: 'solHide', l: 'Lösung für Schüler sichtbar', t: 'shown', show: b => !!b.solution },
         { k: 'img', l: 'Bild oder GIF zur Aufgabe', t: 'image' },
+        { k: 'imgSize', l: 'Größe des Bildes', t: 'select', o: [['', 'klein'], ['gross', 'groß – ganze Breite des Bausteins']], show: b => !!b.img },
         { k: 'xp', l: 'XP', t: 'number' },
       ],
       async run(a, b, x) {
@@ -139,6 +140,7 @@ export const jpadPlugin = {
     'programmier-aufgabe': {
       n: 'Programmier-Aufgabe', type: 'jtask', alias: ['programmieraufgabe', 'java-aufgabe', 'code-aufgabe'], fences: true,
       keys: ['ausgabe', 'vergleich', 'muss', 'tipp', 'loesung', 'xp', 'punkte'],
+      helpIf: env => env.withJpad !== false, // im KI-Prompt nur für JPad-Lernumgebungen und -Challenges
       help: `### Programmier-Aufgabe: Titel
 Arbeitsauftrag, z. B. „Lass Bello dreimal bellen.“
 Ausgabe: Wuff! Wuff! Wuff!        (was das Programm ausgeben soll; mehrere Zeilen mit \\n)

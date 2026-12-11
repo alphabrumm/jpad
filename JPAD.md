@@ -368,6 +368,9 @@ GNU GPL v3, wie die Online-IDE.
 - **„Schwarm-Werkstatt“ – Challenge dazu** (`learn/10/JPad-Schwarm-Werkstatt.json`, JCode LDKX5; `Lernpfad-Schwarm-Werkstatt.html`,
   JCode 2LA8U): Troedelvogel extends Vogel, Array mit 6 Vögeln per while-Schleife und Random.randdouble. Projekt enthält Vogel,
   Zickzackvogel und den Himmel im Hauptprogramm. Alle Start- und Lösungsstände beider Teile in JPad ausgeführt und geprüft.
+- **PathFinder auf b7c66f8** (11.12.2026, vorher 3013b9d vom 27.11.): Lernpfad-Editor in JPad mit allen neuen Gestaltungsmöglichkeiten
+  (Stations-Deko, Kopfbild als Hintergrund …); `public/editor/jpad-plugin.js` an PathFinders Kopie `core/pfjpad.js` angeglichen
+  (Bildgröße bei Programmier-Aufgaben, Hilfe im KI-Prompt nur mit JPad). Beide Dateien gleich halten.
 - **„In JPad übernehmen“ übersetzt sofort neu** (Dez. 2026): vorher lief ▶ nach dem Übernehmen noch mit dem alten Stand (0 Schritte),
   bis man einmal im Editor tippte.
 
