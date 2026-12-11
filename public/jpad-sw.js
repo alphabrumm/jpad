@@ -1,5 +1,5 @@
 /* JPad Service Worker: macht die App nach dem ersten Laden offline nutzbar.
-   Strategie: erst Netz, bei fehlender Verbindung aus dem Zwischenspeicher. */
+   Strategie: erst Netz, bei fehlender Verbindung oder fehlender Datei (404 nach einem Update) aus dem Zwischenspeicher. */
 const CACHE = "jpad-v1";
 
 self.addEventListener("install", () => self.skipWaiting());
@@ -13,8 +13,10 @@ self.addEventListener("fetch", (event) => {
             if (res.ok) {
                 const copy = res.clone();
                 caches.open(CACHE).then((c) => c.put(req, copy));
+                return res;
             }
-            return res;
+            // Datei gibt es auf dem Server nicht mehr (nach einem Update): ältere Fassung aus dem Zwischenspeicher nehmen
+            return caches.match(req).then((r) => r || res);
         }).catch(() => caches.match(req).then((r) => r || caches.match("./jpad.html")))
     );
 });

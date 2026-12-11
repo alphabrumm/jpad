@@ -373,6 +373,10 @@ GNU GPL v3, wie die Online-IDE.
 - **PathFinder auf b7c66f8** (11.12.2026, vorher 3013b9d vom 27.11.): Lernpfad-Editor in JPad mit allen neuen Gestaltungsmöglichkeiten
   (Stations-Deko, Kopfbild als Hintergrund …); `public/editor/jpad-plugin.js` an PathFinders Kopie `core/pfjpad.js` angeglichen
   (Bildgröße bei Programmier-Aufgaben, Hilfe im KI-Prompt nur mit JPad). Beide Dateien gleich halten.
+- **Nach einem Update nichts mehr „tot“** (Dez. 2026): Läuft noch eine ältere Seite (Home-Bildschirm-App lange offen), fehlen ihre
+  nachgeladenen Teile (Sprite Bibliothek, Handbuch, Farben, JCode, Umbenennen, Lernpfad laden) auf dem Server – der FTP-Abgleich löscht
+  alte Dateien. `App.chunk()` lädt dann einmal neu (Hinweis „JPad wurde aktualisiert …“); der Service Worker nimmt bei 404 die Fassung
+  aus dem Zwischenspeicher, falls vorhanden.
 - **„In JPad übernehmen“ übersetzt sofort neu** (Dez. 2026): vorher lief ▶ nach dem Übernehmen noch mit dem alten Stand (0 Schritte),
   bis man einmal im Editor tippte.
 

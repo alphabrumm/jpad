@@ -609,17 +609,17 @@ export class App {
         this.el.lernpfadEditBtn.addEventListener("click", () => { this.closeDrawer(); this.toggleLernpfadEditor(); });
         this.el.handbookBtn.addEventListener("click", async () => {
             this.closeDrawer();
-            const { openHandbook } = await import("./Handbook.js");
+            const { openHandbook } = await this.chunk(() => import("./Handbook.js"));
             openHandbook(this.root);
         });
         this.el.colorsBtn.addEventListener("click", async () => {
             this.closeDrawer();
-            const { openColorBook } = await import("./ColorBook.js");
+            const { openColorBook } = await this.chunk(() => import("./ColorBook.js"));
             openColorBook(this.root, (t, i) => this.toast(t, i));
         });
         this.el.userSpritesBtn.addEventListener("click", async () => {
             this.closeDrawer();
-            const { openUserSprites } = await import("./UserSprites.js");
+            const { openUserSprites } = await this.chunk(() => import("./UserSprites.js"));
             openUserSprites(this.root, {
                 dialogs: this.dialogs,
                 toast: (t, i) => this.toast(t, i),
@@ -633,7 +633,7 @@ export class App {
         });
         this.el.spritesBtn.addEventListener("click", async () => {
             this.closeDrawer();
-            const { openSpriteLibrary } = await import("./SpriteLibraryView.js");
+            const { openSpriteLibrary } = await this.chunk(() => import("./SpriteLibraryView.js"));
             openSpriteLibrary(this.root, (t, i) => this.toast(t, i));
         });
         this.el.saveFileBtn.addEventListener("click", () => { this.closeDrawer(); this.exportProject(); });
@@ -1326,7 +1326,7 @@ export class App {
 
     /** Lehrkraft-Modus: Liste aller Lernpfade/Projekte mit JCode, Link zum Kopieren und Öffnen-Knopf */
     async openTeacherList() {
-        const { loadLearnIndex } = await import("./JCode.js");
+        const { loadLearnIndex } = await this.chunk(() => import("./JCode.js"));
         let entries;
         try { entries = await loadLearnIndex(); }
         catch (e: any) { this.dialogs.alert({ title: "Lernpfade", text: e?.message || String(e) }); return; }
@@ -1344,7 +1344,7 @@ export class App {
     async openJCode() {
         this.main.flush();
         this.closeDrawer();
-        const { normalizeJCode, jcodeFormatError, resolveJCode, JCODE_LENGTH } = await import("./JCode.js");
+        const { normalizeJCode, jcodeFormatError, resolveJCode, JCODE_LENGTH } = await this.chunk(() => import("./JCode.js"));
         const path = await this.dialogs.jcode({
             length: JCODE_LENGTH,
             normalize: normalizeJCode,
@@ -1370,7 +1370,7 @@ export class App {
     /** Refactor-Knopf: Variable, Methode oder Klasse im ganzen Projekt umbenennen. */
     async renameDialog() {
         this.main.flush();
-        const { collectCandidates, validateNewName, renameSymbol, candidateAt } = await import("./Refactor.js");
+        const { collectCandidates, validateNewName, renameSymbol, candidateAt } = await this.chunk(() => import("./Refactor.js"));
         const all = collectCandidates(this.main);
         // Berührt der Cursor (oder die Markierung) ein Symbol, ist es gleich ausgewählt
         const sel = this.editor.view.state.selection.main;
@@ -1518,6 +1518,29 @@ export class App {
             : "als Datei gesichert";
         this.root.classList.toggle("is-unsaved", unsaved);
         this.alignBulbSoon();
+    }
+
+    /**
+     * Nachgeladenen Programmteil holen. Fehlt die Datei, läuft hier noch eine ältere JPad-Fassung (z. B. App auf dem
+     * Home-Bildschirm seit Tagen offen) und das Update hat deren Dateien ersetzt: dann einmal neu laden statt stumm
+     * nichts zu tun. Der Projektstand wird beim Verlassen der Seite ohnehin gesichert (pagehide).
+     */
+    private async chunk<T>(load: () => Promise<T>): Promise<T> {
+        try {
+            const m = await load();
+            try { sessionStorage.removeItem("jpad.chunkReload"); } catch (e) { }
+            return m;
+        } catch (e) {
+            let again = false;
+            try { again = sessionStorage.getItem("jpad.chunkReload") == "1"; sessionStorage.setItem("jpad.chunkReload", "1"); } catch (err) { }
+            if (!again) {
+                this.toast("JPad wurde aktualisiert – einen Moment, die neue Fassung wird geladen …", "info", 4000);
+                setTimeout(() => location.reload(), 1200);
+            } else {
+                this.toast("Dieser Teil von JPad lässt sich gerade nicht laden. Prüfe die Internetverbindung.", "info", 5000);
+            }
+            throw e;
+        }
     }
 
     markModified() {
@@ -1715,7 +1738,7 @@ export class App {
             }
             const boot = this.root.querySelector(".jp-boot");
             if (boot) boot.textContent = "Lernpfad wird geladen …";
-            const { loadLinkedProject } = await import("./Lernpfad.js");
+            const { loadLinkedProject } = await this.chunk(() => import("./Lernpfad.js"));
             const linked = await loadLinkedProject(projekt, lernpfad);
             const p = this.store.createInfo(linked.name);
             // Frisch geladene Demo-Kopien merken sich keine Quelle: jede ist ein eigenständiges Projekt
@@ -1829,7 +1852,7 @@ export class App {
 
     async embedLernpfad(file: File) {
         try {
-            const { readLernpfadFile } = await import("./Lernpfad.js");
+            const { readLernpfadFile } = await this.chunk(() => import("./Lernpfad.js"));
             const html = await readLernpfadFile(file);
             if (this.lernpfadHtml && !await this.dialogs.confirm({
                 title: "Lernpfad ersetzen?",
@@ -2158,10 +2181,10 @@ export class App {
                     const p = ProjectStore.parseImport(typeof d.project == "string" ? d.project : JSON.stringify(d.project), "Projekt.json");
                     return { files: p.files.map(f => ({ name: f.name.replace(/\.java$/, ""), text: f.text })), lernpfadHtml: p.lernpfadHtml, spritesheetBase64: p.spritesheetBase64 };
                 }
-                const { resolveJCode } = await import("./JCode.js");
+                const { resolveJCode } = await this.chunk(() => import("./JCode.js"));
                 const r = await resolveJCode(jcode);
                 if (!r.path) throw new Error(r.error || `Zum JCode „${jcode}“ gibt es kein Projekt.`);
-                const { loadLinkedProject } = await import("./Lernpfad.js");
+                const { loadLinkedProject } = await this.chunk(() => import("./Lernpfad.js"));
                 const abs = new URL(r.path, location.href).href, json = /\.json([?#]|$)/i.test(abs);
                 const l = await loadLinkedProject(json ? abs : null, json ? null : abs);
                 return { files: l.files.map(f => ({ name: f.name.replace(/\.java$/, ""), text: f.text })), lernpfadHtml: l.lernpfadHtml, spritesheetBase64: l.spritesheetBase64 };
