@@ -2259,7 +2259,14 @@ export class App {
     private async codeFromLernpfad(code: string) {
         code = code.replace(/\r\n?/g, "\n").replace(/\s+$/, "");
         const norm = (s: string) => s.replace(/\r\n?/g, "\n").split("\n").map(l => l.replace(/\s+$/, "")).join("\n").trim();
-        const show = (f: GUIFile, msg: string) => { this.main.setFileActive(f); this.setView("code"); this.toast(msg, "check", 3200); };
+        // Geänderten Code gleich neu übersetzen und merken – sonst lief ▶ noch mit dem alten Stand, bis jemand tippte
+        const show = (f: GUIFile, msg: string) => {
+            f.setSaved(false);
+            this.main.getCompiler()?.setFiles(this.main.getFiles());
+            this.main.getCompiler()?.triggerCompile();
+            this.markModified();
+            this.main.setFileActive(f); this.setView("code"); this.toast(msg, "check", 3200);
+        };
         const files = this.main.getFiles();
         const m = code.match(/\b(?:class|interface|enum)\s+([A-Za-z_][A-Za-z0-9_]*)/);
         if (m) {

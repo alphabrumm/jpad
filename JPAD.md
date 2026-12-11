@@ -360,6 +360,16 @@ GNU GPL v3, wie die Online-IDE.
   (super über zwei Stufen). JPad prüft Ausgabe und Pflicht-Code (je Programmlauf wird eine Aufgabe abgehakt); Tipps verlinken auf
   Stationen 4–8 von `Lernpfad-Vererbung-PathFinder.html`, Musterlösungen für Schüler verborgen, Nachweis immer erstellbar.
   In probe: Unterricht → JPad-Lernumgebung mit JCode P762E. Alle Zwischenstände der Musterlösung in JPad ausgeführt und geprüft.
+- **„Piep & Co.“ – Vererbung mit Sprites** (`learn/10/JPad-Vogelschwarm.json`, JCode 9LZTD; `Lernpfad-Vogelschwarm.html`, JCode M9UBL):
+  in probe gebaut (PathFinder-Text, Palette „Bonbon“), mit aktuellem PathFinder (b7c66f8) für JPad exportiert, Nachweis immer erstellbar.
+  Vogelwärter Piep: Klasse Vogel extends Sprite (geerbte Methoden, super), zweiter Vogel lilo, Zickzackvogel überschreibt fliegen(),
+  Polymorphie mit Vogel[] schwarm und Tier/Eule/Kueken-Quiz. Projekt startet mit leerem Hauptprogramm (Klasse und Startcode kommen
+  aus dem Lernpfad). Vogelbild mit scale(5.0) (Bird ist winzig; im probe-Text stand 0.5).
+- **„Schwarm-Werkstatt“ – Challenge dazu** (`learn/10/JPad-Schwarm-Werkstatt.json`, JCode LDKX5; `Lernpfad-Schwarm-Werkstatt.html`,
+  JCode 2LA8U): Troedelvogel extends Vogel, Array mit 6 Vögeln per while-Schleife und Random.randdouble. Projekt enthält Vogel,
+  Zickzackvogel und den Himmel im Hauptprogramm. Alle Start- und Lösungsstände beider Teile in JPad ausgeführt und geprüft.
+- **„In JPad übernehmen“ übersetzt sofort neu** (Dez. 2026): vorher lief ▶ nach dem Übernehmen noch mit dem alten Stand (0 Schritte),
+  bis man einmal im Editor tippte.
 
 ## Prüfungsfassung für Probe (probe.pandapy.de/jpad/)
 
