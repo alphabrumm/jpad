@@ -363,10 +363,12 @@ GNU GPL v3, wie die Online-IDE.
 - **„Piep & Co.“ – Vererbung mit Sprites** (`learn/10/JPad-Vogelschwarm.json`, JCode 9LZTD; `Lernpfad-Vogelschwarm.html`, JCode M9UBL):
   in probe gebaut (PathFinder-Text, Palette „Bonbon“), mit aktuellem PathFinder (b7c66f8) für JPad exportiert, Nachweis immer erstellbar.
   Vogelwärter Piep: Klasse Vogel extends Sprite (geerbte Methoden, super), zweiter Vogel lilo, Zickzackvogel überschreibt fliegen(),
-  Polymorphie mit Vogel[] schwarm und Tier/Eule/Kueken-Quiz. Projekt startet mit leerem Hauptprogramm (Klasse und Startcode kommen
+  Polymorphie ohne Arrays (die Klasse kennt sie noch nicht): Variablen vom Typ Vogel zeigen auf Vogel- bzw. Zickzackvogel-Objekte
+  (`Vogel d = new Zickzackvogel(…)`), Tier/Eule/Kueken-Quiz mit Tier-Variablen t1–t3 (Fassung vom 11.12.2026). Projekt startet mit leerem Hauptprogramm (Klasse und Startcode kommen
   aus dem Lernpfad). Vogelbild mit scale(5.0) (Bird ist winzig; im probe-Text stand 0.5).
 - **„Schwarm-Werkstatt“ – Challenge dazu** (`learn/10/JPad-Schwarm-Werkstatt.json`, JCode LDKX5; `Lernpfad-Schwarm-Werkstatt.html`,
-  JCode 2LA8U): Troedelvogel extends Vogel, Array mit 6 Vögeln per while-Schleife und Random.randdouble. Projekt enthält Vogel,
+  JCode 2LA8U): Troedelvogel extends Vogel, dann ein gemischter Schwarm aus drei Vogel-Variablen (Vogel, Zickzackvogel,
+  Troedelvogel) – ohne Arrays und ohne Random. Projekt enthält Vogel,
   Zickzackvogel und den Himmel im Hauptprogramm. Alle Start- und Lösungsstände beider Teile in JPad ausgeführt und geprüft.
 - **PathFinder auf b7c66f8** (11.12.2026, vorher 3013b9d vom 27.11.): Lernpfad-Editor in JPad mit allen neuen Gestaltungsmöglichkeiten
   (Stations-Deko, Kopfbild als Hintergrund …); `public/editor/jpad-plugin.js` an PathFinders Kopie `core/pfjpad.js` angeglichen
