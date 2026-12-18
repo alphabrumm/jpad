@@ -3544,3 +3544,5 @@ html:root[data-skin="tiny"].phone .jp-app .jp-bottomnav button { gap: 3px; font-
     border-color: color-mix(in srgb, var(--g) 34%, var(--surface));
 }
 .jp-app[data-blockbg="false"] .jp-codeblock-layer { display: none; }
+/* Ebenen so breit wie der sichtbare Editor: Bezug für die Breite der Rechtecke (WideMarker) */
+.jp-editor .cm-layer:is(.jp-codeblock-layer, .jp-activeline-layer) { width: 100%; }

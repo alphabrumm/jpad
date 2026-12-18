@@ -100,15 +100,35 @@ const blockField = StateField.define<CodeBlock[]>({
     update: (value, tr) => tr.docChanged ? findBlocks(tr.state.doc, tr.state.tabSize) : value
 });
 
-class BlockMarker extends RectangleMarker {
-    constructor(private group: string, left: number, top: number, width: number, height: number) {
-        super("jp-codeblock is-" + group, left, top, width, height);
+/**
+ * Rechteck, das bis zum rechten Rand des Editors reicht. Die Breite wird nicht gemessen, sondern per CSS an die Ebene
+ * (so breit wie der sichtbare Editor) gebunden und folgt damit jeder Layoutänderung sofort. Eine gemessene Breite war
+ * beim Öffnen auf dem iPad teils veraltet: Das Rechteck stand über, und der Editor ließ sich waagrecht verschieben.
+ * Nur wenn eine lange Zeile breiter ist als der Editor (overflow), gilt die gemessene Textbreite.
+ */
+export class WideMarker extends RectangleMarker {
+    private wide: string;
+    constructor(cls: string, private group: string, left: number, top: number, height: number, inset: number, overflow: number | null) {
+        super(cls, left, top, null, height);
+        this.wide = overflow == null ? `calc(100% - ${left + inset}px)` : Math.max(0, overflow - left - inset) + "px";
     }
     draw() {
         const el = super.draw();
-        el.dataset.group = this.group;   // liefert die Themefarbe --g
+        if (this.group) el.dataset.group = this.group;   // liefert die Themefarbe --g
+        el.style.width = this.wide;
         return el;
     }
+    update(el: HTMLElement, prev: WideMarker) {
+        if (prev.group != this.group || !super.update(el, prev)) return false;
+        el.style.width = this.wide;
+        return true;
+    }
+    eq(other: WideMarker) { return super.eq(other) && other.group == this.group && other.wide == this.wide; }
+}
+
+/** Rechter Textrand, wenn der Text breiter ist als der sichtbare Editor, sonst null */
+export function overflowRight(view: EditorView, contentRight: number): number | null {
+    return contentRight > view.scrollDOM.clientWidth + 1 ? contentRight : null;
 }
 
 /** Abstand des Rechtecks links vom Text bzw. Einzug rechts je Tiefe (px) */
@@ -130,13 +150,14 @@ const blockLayer = layer({
         const contentRight = contentLeft + content.width / view.scaleX;
         const docTop = (view.documentTop - baseTop) / view.scaleY;
         const line = view.contentDOM.querySelector(".cm-line");
+        const overflow = overflowRight(view, contentRight);
         const textLeft = contentLeft + (line ? parseFloat(getComputedStyle(line).paddingLeft) || 0 : 0);
         return visible.map(b => {
             const top = view.lineBlockAt(b.from).top, bottom = view.lineBlockAt(b.to).bottom;
             const left = textLeft + b.col * view.defaultCharacterWidth - PAD_LEFT;
-            const right = contentRight - 4 - b.depth * INSET_RIGHT;
-            return new BlockMarker(GROUPS[b.depth % GROUPS.length], left, docTop + top + 0.5,
-                Math.max(24, right - left), bottom - top - 1);
+            const group = GROUPS[b.depth % GROUPS.length];
+            return new WideMarker("jp-codeblock is-" + group, group, left, docTop + top + 0.5, bottom - top - 1,
+                4 + b.depth * INSET_RIGHT, overflow);
         });
     }
 });

@@ -14,7 +14,7 @@ import { searchKeymap, highlightSelectionMatches } from "@codemirror/search";
 import { tags as t } from "@lezer/highlight";
 import { GUIFile } from "../client/workspace/File.js";
 import { LanguageBridge } from "./LanguageBridge.js";
-import { blockBackground } from "./BlockBackground.js";
+import { blockBackground, overflowRight, WideMarker } from "./BlockBackground.js";
 
 /**
  * Der sichtbare Editor von JPad (CodeMirror 6).
@@ -144,7 +144,7 @@ const activeLineLayer = layer({
         const baseTop = scroller.top - view.scrollDOM.scrollTop * view.scaleY;
         const top = (view.documentTop + block.top * view.scaleY - baseTop) / view.scaleY;
         const left = (content.left - baseLeft) / view.scaleX;
-        return [new RectangleMarker("jp-activeline", left, top, content.width / view.scaleX, block.height)];
+        return [new WideMarker("jp-activeline", "", left, top, block.height, 0, overflowRight(view, left + content.width / view.scaleX))];
     }
 });
 
