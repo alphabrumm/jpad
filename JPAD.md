@@ -264,6 +264,9 @@ GNU GPL v3, wie die Online-IDE.
 - Theme-Auswahl: Reihenfolge Standard, Hund, Schaf, Flach, Hacker, Pink; nur Vorschaufelder ohne Titel (Name als
   Tooltip); Flach, Hacker und Pink mit dem Hacker-Symbol auf Weiß (blau, grün, pink). Hund und Schaf: Himmelsverlauf
   auch im Editor.
+- **Theme „Tiny“** (18.12.2026, zweites Feld der Auswahl): Farben und Schriften wie Standard, aber Kopfzeile 36, Dateireiter und
+  Bausteine 28, Hilfsleiste 40 px hoch, schmale Fugen – für kleine iPads. Menü und Dialoge bleiben normal groß, die Editor-Schrift
+  stellt man weiter im Menü ein. CSS am Ende von `jpad.css`; Höhe der Hilfsleiste immer über `--keybar-h`, Home-Balken über `--sa-home`.
 - **Markier-Modus** (Knopf links neben „Zeile einfügen“): Knopf blinkt, Cursor blinkt schneller, die Cursorzeile ist
   Startzeile und pulsiert. Tippen auf eine andere Zeile (oder ←/→) markiert den ganzen Block dazwischen (pulsiert).
   In der Hilfsleiste bleiben nur ← →, Markieren, Zeile einfügen/löschen und neu „Ausschneiden“ und „Einfügen“

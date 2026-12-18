@@ -51,6 +51,7 @@ const paths: Record<string, string> = {
     speed: '<path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/>',
     unicorn: '<path d="M10.2 9.1L8.4 2.4l4.1 6.1"/><path d="M8.3 9.7c1.9-1.9 4.6-2.4 6.3-1.5 1 .3 1.9.7 2.6.8 1.9 2.3 2.2 5.4 1.1 8.4L19.5 21H9.2l.9-3.1-3.4-.6c-1.4-.3-2-1.7-1.3-2.9z"/><path d="M14.6 8.4c-1.2 2-1.2 4.3-.2 6.3M17.2 9.6c-.6 1.8-.2 3.8.9 5.1"/><circle cx="9.9" cy="12" r=".95" fill="currentColor" stroke="none"/>',
     hacker: '<path d="M4.5 21v-1.5c0-2.6 1.7-4.6 4-5.4-1-1.3-1.5-2.9-1.5-4.6C7 6.2 9.2 3.5 12 3.5s5 2.7 5 6c0 1.7-.5 3.3-1.5 4.6 2.3.8 4 2.8 4 5.4V21"/><path d="M9 10.2c0-2.1 1.3-3.6 3-3.6s3 1.5 3 3.6c0 2-1.3 3.7-3 3.7s-3-1.7-3-3.7z"/><path d="M8.6 9.3h6.8M9.3 9.5h2.2v1.9H9.3zM12.5 9.5h2.2v1.9h-2.2z" fill="currentColor" stroke-width="1.2"/>',
+    tiny: '<path d="M20 4l-6 6M14 5v5h5M4 20l6-6M10 19v-5H5"/>',
     skinReset: '<path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v5h5"/>',
     refactor: '<path d="M4 6h10M4 11h7M4 16h4"/><path d="M12.5 20.5v-2.8l6.3-6.3 2.8 2.8-6.3 6.3z"/><path d="M17.3 12.9l2.8 2.8"/>',
     duplicate: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/><path d="M14 11v6M11 14h6"/>',

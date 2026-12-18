@@ -35,7 +35,7 @@ function isHelperMarker(m: monaco.editor.IMarker): boolean {
 type View = "code" | "lernpfad" | "output" | "variables" | "diagram" | "problems";
 type SideView = "lernpfad" | "output" | "variables" | "diagram" | "problems";
 type ThemeChoice = "auto" | "light" | "dark";
-type Skin = "default" | "flat" | "hacker" | "pink" | "hund" | "schaf";
+type Skin = "default" | "flat" | "hacker" | "pink" | "hund" | "schaf" | "tiny";
 
 /** Schriften der Spaß-Themes (nur online; ohne Netz greifen die Ersatzschriften). */
 function loadSkinFonts() {
@@ -70,6 +70,7 @@ function importableLernpfad(html: string | null | undefined): boolean {
 
 const SKINS: { id: string, label: string, icon: string, tip: string, bg: string, fg: string }[] = [
     { id: "default", label: "Standard", icon: "palette", tip: "Standard-Aussehen von JPad", bg: "#F3F5F9", fg: "#3157F5" },
+    { id: "tiny", label: "Tiny", icon: "tiny", tip: "Tiny: kleine Knöpfe, Reiter und Leisten – mehr Platz für den Code auf kleinen iPads", bg: "#F3F5F9", fg: "#3157F5" },
     { id: "hund", label: "Hund", icon: "dog", tip: "Hund: Farben des Demo-Lernpfads „Bello lernt Java“", bg: "#e5f3ea", fg: "#1f8a6a" },
     { id: "schaf", label: "Schaf", icon: "sheep", tip: "Schaf: Farben des Lernpfads „Der Schaf-Konstruktor“", bg: "#fdebdd", fg: "#e05d26" },
     { id: "flat", label: "Flach", icon: "hacker", tip: "Flaches Theme: klare Linien in Weiß und Blau", bg: "#FFFFFF", fg: "#0050F0" },
@@ -2477,6 +2478,7 @@ export class App {
         this.applyTheme(this.getThemeChoice());
         this.renderSkinButton();
         this.alignBulbSoon();
+        requestAnimationFrame(() => this.editor?.view.requestMeasure());
     }
 
     /** Das Symbol zeigt, was beim nächsten Tippen kommt. */
@@ -2640,7 +2642,7 @@ export class App {
         if (skin == "default") delete document.documentElement.dataset.skin;
         else {
             document.documentElement.dataset.skin = skin;
-            loadSkinFonts();
+            if (skin != "tiny") loadSkinFonts();   // Tiny nutzt die Standard-Schriften
         }
         const eff = this.effectiveTheme();
         document.documentElement.dataset.effective = eff;
