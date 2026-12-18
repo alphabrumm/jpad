@@ -37,6 +37,7 @@
     --syn-punct: #48526A;
 
     --topbar-h: 60px;
+    --sa-top: env(safe-area-inset-top, 0px); /* eingebettet (?pfapp) 0, siehe html.is-pfapp */
     --bottomnav-h: 60px;
     --keyboard-offset: 0px;
     --radius-s: 8px;
@@ -124,7 +125,7 @@ button:focus-visible, input:focus-visible, a:focus-visible {
     inset: 0;
     display: grid;
     grid-template-rows: auto 1fr auto;
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+    padding: var(--sa-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
 }
 
 .jp-boot {
@@ -852,7 +853,7 @@ html:not(.phone).keyboard-open .jp-bottomnav .jp-badge { top: 4px; }
     transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
     display: flex;
     flex-direction: column;
-    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) env(safe-area-inset-left);
+    padding: var(--sa-top) 0 env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
 .jp-app.drawer-open .jp-drawer { transform: none; }
@@ -1182,6 +1183,15 @@ html:not(.phone).keyboard-open .jp-bottomnav .jp-badge { top: 4px; }
 /* iPadOS 26, Home-Bildschirm-App im Fenstermodus: Platz für die Fenster-Steuerelemente oben links */
 html.ipad-window-controls .jp-topbar { padding-left: 84px; }
 
+/* In probe/pathfinder eingebettet (?pfapp): Die Leiste darüber hält schon Abstand zur Statusleiste und zeigt Titel und
+   „gespeichert“ – deshalb kein eigener Abstand oben, flachere Kopfzeile und nur noch Hinweise, die dort fehlen
+   (z. B. „Deine Lehrkraft bearbeitet gerade deinen Code“). Allein gestartet ändert sich nichts. */
+html.is-pfapp { --sa-top: 0px; }
+html.is-pfapp:not(.phone) .jp-app:not([data-compact="true"]) { --topbar-h: 46px; }
+html.is-pfapp .jp-project-name { display: none; }
+html.is-pfapp .jp-project:not(.has-note) { display: none; }
+html.is-pfapp .jp-project.has-note .jp-project-state { display: block; font-size: 13.5px; font-weight: 600; }
+
 /* ---------- Class Handbuch ---------- */
 
 .jp-handbook-layer { align-items: stretch; }
@@ -1194,7 +1204,7 @@ html.ipad-window-controls .jp-topbar { padding-left: 84px; }
     margin: 0 auto;
     background: var(--surface);
     box-shadow: var(--shadow-lg);
-    padding: env(safe-area-inset-top) 0 0;
+    padding: var(--sa-top) 0 0;
     transform: translateY(24px);
     opacity: 0;
     transition: transform 200ms, opacity 200ms;
@@ -1780,7 +1790,8 @@ html.ipad-window-controls .jp-topbar { padding-left: 84px; }
    Diagramm …) wird sie ausgeblendet. */
 html.tablet .jp-keybar { display: flex; }
 html.tablet .jp-app { bottom: calc(var(--keyboard-offset) + 56px); }
-html.tablet .jp-main { padding-bottom: 6px; }
+/* (auch nebeneinander: den Home-Balken berücksichtigt schon die Hilfsleiste, sonst zählt der Abstand doppelt) */
+html.tablet .jp-main, html.tablet .jp-app[data-layout="split"] .jp-main { padding-bottom: 6px; }
 
 /* Ohne Tastatur: Platz für den Home-Balken unter der Leiste */
 html.tablet:not(.keyboard-open) .jp-keybar {
@@ -1799,7 +1810,7 @@ html.tablet .jp-app[data-layout="tabs"][data-view="code"] .jp-bottomnav {
 
 /* Diagnose-Protokoll (nur mit ?debug) – nicht auswählbar, damit es Safari nicht als Auswahlanker dient */
 .jp-debuglog {
-    position: fixed; z-index: 200; top: calc(var(--topbar-h, 56px) + 8px + env(safe-area-inset-top)); right: 8px;
+    position: fixed; z-index: 200; top: calc(var(--topbar-h, 56px) + 8px + var(--sa-top)); right: 8px;
     width: min(46vw, 520px); max-height: 42vh; display: flex; flex-direction: column;
     background: rgba(20, 20, 28, .88); color: #e8f0ff; border-radius: 10px; font: 11px/1.35 ui-monospace, Menlo, monospace;
     -webkit-user-select: none; user-select: none; box-shadow: 0 6px 20px rgba(0,0,0,.35);
@@ -3310,7 +3321,7 @@ html.jp-marking .jp-blockpanel .jp-block[data-surround] { animation: jp-surround
    Hinweis: ohne echte Tastatur hochkant (iPad im Querformat, Bildschirmtastatur offen)
    =================================================================================== */
 /* Breit und flach, ganz oben – sonst verdeckt die Bildschirmtastatur den Hinweis */
-.jp-sheet-layer.is-rotate-layer { flex-direction: column; justify-content: flex-start; align-items: flex-start; padding: max(10px, env(safe-area-inset-top)) 0 0 !important; }
+.jp-sheet-layer.is-rotate-layer { flex-direction: column; justify-content: flex-start; align-items: flex-start; padding: max(10px, var(--sa-top)) 0 0 !important; }
 .jp-sheet-layer.is-rotate-layer::before { display: none !important; }
 .jp-sheet.is-rotate { width: min(720px, calc(100vw - 24px)) !important; max-width: none !important; border-radius: var(--radius-l); padding: 14px 18px 12px; }
 .jp-rotate-row { display: flex; gap: 16px; align-items: center; }
@@ -3370,7 +3381,7 @@ html.jp-marking .jp-blockpanel .jp-block[data-surround] { animation: jp-surround
 @media (prefers-reduced-motion: reduce) { .jp-cheat-btn { animation: none; } }
 
 /* Cheat Sheet als großes Fenster über JPad; das Blatt passt sich selbst ins Fenster ein */
-.jp-cheat { position: fixed; inset: 0; z-index: 1000; background: rgba(15, 18, 30, .45); display: flex; align-items: center; justify-content: center; padding: max(10px, env(safe-area-inset-top)) 10px 10px; }
+.jp-cheat { position: fixed; inset: 0; z-index: 1000; background: rgba(15, 18, 30, .45); display: flex; align-items: center; justify-content: center; padding: max(10px, var(--sa-top)) 10px 10px; }
 .jp-cheat[hidden] { display: none; }
 .jp-cheat-box { width: 100%; height: 100%; max-width: 1400px; display: flex; flex-direction: column; background: #f4f1ea; border-radius: 16px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
 .jp-cheat-bar { display: flex; align-items: center; gap: 8px; padding: 4px 6px 4px 14px; background: var(--surface, #fff); border-bottom: 1px solid var(--line); color: var(--ink); }

@@ -176,6 +176,7 @@ export class App {
         const startParams = new URLSearchParams(location.search);
         // Prüfungsmodus: nur eingebettet (iframe) – eigenes, verstecktes Arbeitsprojekt, der Stand kommt von der Prüfung
         this.pfApp = startParams.has("pfapp") && window.parent !== window;
+        document.documentElement.classList.toggle("is-pfapp", this.pfApp);
         this.pfAuthor = this.pfApp && startParams.get("pfapp") == "autor";
         this.pfLearn = this.pfApp && (startParams.get("pfapp") == "unterricht" || this.pfAuthor);
         let pfBefore: string | null = null;
@@ -835,7 +836,8 @@ export class App {
             const near = (x: number, y: number) => Math.abs(x - y) <= 40;
             const w = window.innerWidth, h = window.innerHeight;
             const fullscreen = (near(w, big) && near(h, small)) || (near(w, small) && near(h, big));
-            const isWindowed = !fullscreen;
+            // Eingebettet (probe/pathfinder) ist der Rahmen immer kleiner als der Bildschirm – dort macht die Leiste darüber Platz
+            const isWindowed = !fullscreen && window.self === window.top;
             document.documentElement.classList.toggle("ipad-window-controls", isIPad && standalone && isWindowed);
         };
         update();
@@ -1508,6 +1510,8 @@ export class App {
         this.el.jcodeBadge.innerHTML = code ? `<span>JCode</span> <b>${code}</b>` : "";
         if (this.pfApp) {
             this.el.projectState.textContent = this.pfAuthor ? "Probe · Lernumgebung bauen – wird automatisch gespeichert" : this.pfLockText ? this.pfLockText : this.pfObserve ? "Live-Ansicht – aktualisiert sich von selbst" : this.pfReadonly ? "nur ansehen – Änderungen werden nicht gespeichert" : this.pfLearn ? "Unterricht – wird automatisch gespeichert" : "Prüfung – wird automatisch gespeichert";
+            // Titel und „gespeichert“ zeigt schon die Leiste von probe – hier nur, was dort fehlt
+            this.el.projectBtn.classList.toggle("has-note", !!(this.pfLockText || this.pfObserve || this.pfReadonly));
             this.root.classList.remove("is-unsaved");
             this.alignBulbSoon();
             return;

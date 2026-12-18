@@ -56,6 +56,9 @@ Bedienung und Gestaltung.
   alle 3 s) und nach jedem Programmlauf, nur an die Herkunft der `load`-Meldung; Prüfung → `flush {req}` (sofort `state` mit req),
   `stop` (Programm anhalten). `readonly`: ausführen ja, melden nein (Lehrkraft bei der Korrektur). Code: `App.ts`, Abschnitt
   „Prüfungsmodus“; Gegenstück: PathFinder `core/pfapp.js`, Anleitung `vendor/pathfinder/docs/APP-AUFGABEN.md`.
+- **Platz im Rahmen:** Mit `?pfapp` setzt `App.ts` die Klasse `html.is-pfapp`: kein Abstand zur Statusleiste (`--sa-top: 0`), Kopfzeile
+  46 statt 60 px, kein Titel und kein „wird automatisch gespeichert“ (steht in der Leiste von probe); nur Sperr- und Ansehen-Hinweise
+  bleiben. Abstand oben im CSS deshalb immer mit `var(--sa-top)`, nie direkt mit `env(safe-area-inset-top)`.
 - **Unterricht `?pfapp=unterricht`** (Probe, Modul Unterricht): wie der Prüfungsmodus (verstecktes Arbeitsprojekt, keine Projektliste,
   Probe hält den Stand), aber mit Lernpfad, Glühbirne und Cheat Sheet. `ready` trägt `unterricht:1`. Zusätzliche Felder in `load`:
   `jcode` (JPad lädt das Projekt hinter dem JCode selbst: Startcode, Lernpfad, eigene Sprites) bzw. `project` (Projektdatei im Format der
