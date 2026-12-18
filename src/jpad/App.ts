@@ -492,6 +492,10 @@ export class App {
                     data-tip="Lefty (für Linkshänder): Bausteine am linken Rand, Code daneben, Lernpfad, Ausgabe und Diagramm rechts">
                     ${icon("mirror")}<span class="jp-mirror-text"><span>Lefty</span><small>Gespiegelt für Bedienung mit links</small></span><span class="jp-switch-knob" aria-hidden="true"></span>
                 </button>
+                <button class="jp-mirror-switch" data-ref="blockBgSwitch" role="switch" aria-checked="true"
+                    data-tip="Farbige Blöcke: Alles zwischen { und } liegt im Editor auf einer eigenen Farbfläche">
+                    ${icon("codeBlocks")}<span class="jp-mirror-text"><span>Farbige Blöcke</span><small>Zeigt, was zwischen { und } zusammengehört</small></span><span class="jp-switch-knob" aria-hidden="true"></span>
+                </button>
                 <div class="jp-setting-row">
                     <span>Schriftgröße</span>
                     <div class="jp-stepper">
@@ -643,6 +647,8 @@ export class App {
         this.el.themeSwitch.querySelectorAll<HTMLElement>("[data-theme-choice]").forEach(b =>
             b.addEventListener("click", () => this.setThemeChoice(<ThemeChoice>b.dataset.themeChoice)));
         this.el.mirrorSwitch.addEventListener("click", () => this.setMirror(!this.mirrored()));
+        this.el.blockBgSwitch.addEventListener("click", () => this.setBlockBg(!this.blockBg()));
+        this.setBlockBg(this.blockBg());
         this.root.dataset.mirror = String(this.mirrored());
         this.el.fontSmaller.addEventListener("click", () => this.changeFontSize(-1));
         this.el.fontBigger.addEventListener("click", () => this.changeFontSize(+1));
@@ -2582,6 +2588,16 @@ export class App {
         try { localStorage.setItem("jpadblox.lefty", on ? "0" : "1"); } catch (e) { }
         this.root.dataset.mirror = String(on);
         this.applyLayout?.();
+    }
+
+    /** Farbige Blöcke im Editor (BlockBackground.ts), standardmäßig an; gemerkt in jpadblox.blockBg */
+    private blockBg(): boolean {
+        try { return localStorage.getItem("jpadblox.blockBg") != "0"; } catch (e) { return true; }
+    }
+    private setBlockBg(on: boolean) {
+        try { localStorage.setItem("jpadblox.blockBg", on ? "1" : "0"); } catch (e) { }
+        this.root.dataset.blockbg = String(on);
+        this.el.blockBgSwitch.setAttribute("aria-checked", String(on));
     }
 
     private blocksTiny(): boolean {

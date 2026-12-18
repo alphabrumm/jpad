@@ -3530,3 +3530,17 @@ html:root[data-skin="tiny"] .jp-app:not([data-compact="true"])[data-btiny="true"
 html:root[data-skin="tiny"] .jp-app:not([data-compact="true"])[data-btiny="true"] .jp-blockpanel { padding: 2px 3px 6px; }
 html:root[data-skin="tiny"] .jp-app:not([data-compact="true"])[data-cols] .jp-side-switch .jp-lernpfad-tab { min-width: 42px; }
 html:root[data-skin="tiny"].phone .jp-app .jp-bottomnav button { gap: 3px; font-size: 11px; }
+
+/* ---------- Farbige Blöcke { … } im Editor (BlockBackground.ts) ----------
+   --g kommt von [data-group] (Gruppenfarben der Bausteine) und passt sich so jedem Theme an.
+   !important: Flach, Hacker und Pink setzen sonst alle Ecken auf 0. */
+.jp-editor .jp-codeblock {
+    background: color-mix(in srgb, var(--g) 9%, var(--surface));
+    border: 1px solid color-mix(in srgb, var(--g) 30%, var(--surface));
+    border-radius: 9px !important;
+}
+:root[data-effective="dark"] .jp-editor .jp-codeblock {
+    background: color-mix(in srgb, var(--g) 13%, var(--surface));
+    border-color: color-mix(in srgb, var(--g) 34%, var(--surface));
+}
+.jp-app[data-blockbg="false"] .jp-codeblock-layer { display: none; }

@@ -43,6 +43,7 @@ const paths: Record<string, string> = {
     tab: '<path d="M4 12h12"/><path d="M12 8l4 4-4 4"/><path d="M20 6v12"/>',
     left: '<path d="M15 6l-6 6 6 6"/>',
     right: '<path d="M9 6l6 6-6 6"/>',
+    codeBlocks: '<rect x="3" y="3" width="18" height="18" rx="4"/><rect x="8" y="8" width="10" height="8" rx="2.5" fill="currentColor" fill-opacity="0.35"/>',
     code: '<path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/>',
     output: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/>',
     problems: '<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4"/><circle cx="12" cy="17" r="1" fill="currentColor"/>',

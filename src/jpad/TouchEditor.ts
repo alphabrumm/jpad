@@ -14,6 +14,7 @@ import { searchKeymap, highlightSelectionMatches } from "@codemirror/search";
 import { tags as t } from "@lezer/highlight";
 import { GUIFile } from "../client/workspace/File.js";
 import { LanguageBridge } from "./LanguageBridge.js";
+import { blockBackground } from "./BlockBackground.js";
 
 /**
  * Der sichtbare Editor von JPad (CodeMirror 6).
@@ -479,6 +480,7 @@ export class TouchEditor {
             markLinesField,
             markRectField,
             markRectLayer,
+            blockBackground,   // nach den anderen Ebenen, liegt dadurch ganz hinten
             tooltips({ tooltipSpace: () => this.tooltipSpace() }),
             autocompletion({
                 override: [bridge.completionSource],
