@@ -3463,73 +3463,73 @@ html:not(.phone) .jp-app[data-mirror="true"] .jp-keybar-main .jp-keybar-fixed.is
 .jp-app.is-resizing { -webkit-user-select: none; user-select: none; cursor: col-resize; }
 
 /* ===================================================================================
-   Theme „Tiny“: Farben wie Standard (hell und dunkel), aber alles so flach und schmal wie
+   Schalter „Tiny“ (data-tiny, für jedes Theme): Farben und Schriften des Themes, aber alles so flach und schmal wie
    möglich – für kleine iPads. Nur die Arbeitsfläche; Menü und Dialoge bleiben normal groß.
    Die zugeklappte Ansicht (data-compact) ist noch flacher und behält ihre eigenen Maße.
    =================================================================================== */
-html:root[data-skin="tiny"] { --keybar-h: 40px; --keybar-pad: 4px; --bottomnav-h: 44px; --sa-home: min(env(safe-area-inset-bottom, 0px), 12px); }
+html:root[data-tiny] { --keybar-h: 40px; --keybar-pad: 4px; --bottomnav-h: 44px; --sa-home: min(env(safe-area-inset-bottom, 0px), 12px); }
 
 /* Kopfzeile */
-html:root[data-skin="tiny"] .jp-app:not([data-compact="true"]) { --topbar-h: 36px; }
-html:root[data-skin="tiny"] .jp-app:not([data-compact="true"]) .jp-topbar { gap: 3px; padding-left: 6px; padding-right: 6px; }
-html:root[data-skin="tiny"].ipad-window-controls .jp-app .jp-topbar { padding-left: 84px; }
-html:root[data-skin="tiny"] .jp-app:not([data-compact="true"]) .jp-topbar .jp-iconbtn { width: 36px; height: 32px; border-radius: 8px; }
-html:root[data-skin="tiny"] .jp-app:not([data-compact="true"]) .jp-topbar .jp-run { width: 42px; height: 30px; border-radius: 9px; }
-html:root[data-skin="tiny"] .jp-app:not([data-compact="true"]) .jp-topbar .jp-stepbtn { height: 30px; padding: 0 9px 0 6px; gap: 3px; border-radius: 9px; font-size: 12.5px; }
-html:root[data-skin="tiny"] .jp-app:not([data-compact="true"]) .jp-topbar .jp-icon { width: 19px; height: 19px; }
-html:root[data-skin="tiny"] .jp-app:not([data-compact="true"]) .jp-topbar .jp-topbar-sep { height: 18px; margin: 0 3px; }
-html:root[data-skin="tiny"] .jp-app:not([data-compact="true"]) .jp-toolgroup { gap: 2px; }
-html:root[data-skin="tiny"] .jp-app:not([data-compact="true"]) .jp-project { padding: 1px 6px; }
-html:root[data-skin="tiny"] .jp-app:not([data-compact="true"]) .jp-project-name { font-size: 13.5px; line-height: 1.2; }
-html:root[data-skin="tiny"] .jp-app:not([data-compact="true"]) .jp-project-state { font-size: 10.5px; line-height: 1.2; }
+html:root[data-tiny] .jp-app:not([data-compact="true"]) { --topbar-h: 36px; }
+html:root[data-tiny] .jp-app:not([data-compact="true"]) .jp-topbar { gap: 3px; padding-left: 6px; padding-right: 6px; }
+html:root[data-tiny].ipad-window-controls .jp-app .jp-topbar { padding-left: 84px; }
+html:root[data-tiny] .jp-app:not([data-compact="true"]) .jp-topbar .jp-iconbtn { width: 36px; height: 32px; border-radius: 8px; }
+html:root[data-tiny] .jp-app:not([data-compact="true"]) .jp-topbar .jp-run { width: 42px; height: 30px; border-radius: 9px; }
+html:root[data-tiny] .jp-app:not([data-compact="true"]) .jp-topbar .jp-stepbtn { height: 30px; padding: 0 9px 0 6px; gap: 3px; border-radius: 9px; font-size: 12.5px; }
+html:root[data-tiny] .jp-app:not([data-compact="true"]) .jp-topbar .jp-icon { width: 19px; height: 19px; }
+html:root[data-tiny] .jp-app:not([data-compact="true"]) .jp-topbar .jp-topbar-sep { height: 18px; margin: 0 3px; }
+html:root[data-tiny] .jp-app:not([data-compact="true"]) .jp-toolgroup { gap: 2px; }
+html:root[data-tiny] .jp-app:not([data-compact="true"]) .jp-project { padding: 1px 6px; }
+html:root[data-tiny] .jp-app:not([data-compact="true"]) .jp-project-name { font-size: 13.5px; line-height: 1.2; }
+html:root[data-tiny] .jp-app:not([data-compact="true"]) .jp-project-state { font-size: 10.5px; line-height: 1.2; }
 
 /* Flächen: schmale Fugen, kleine Rundungen */
-html:root[data-skin="tiny"] .jp-app .jp-main { gap: 5px; padding-left: 4px; padding-right: 4px; }
-html:root[data-skin="tiny"].tablet .jp-app[data-layout] .jp-main { padding-bottom: 3px; }
-html:root[data-skin="tiny"] .jp-pane { border-radius: 9px; }
+html:root[data-tiny] .jp-app .jp-main { gap: 5px; padding-left: 4px; padding-right: 4px; }
+html:root[data-tiny].tablet .jp-app[data-layout] .jp-main { padding-bottom: 3px; }
+html:root[data-tiny] .jp-pane { border-radius: 9px; }
 
 /* Dateireiter und Köpfe der Spalten */
-html:root[data-skin="tiny"] .jp-app:not([data-compact="true"]) .jp-filetabs { padding: 3px 4px 0; gap: 2px; }
-html:root[data-skin="tiny"] .jp-app:not([data-compact="true"]) .jp-filetab { height: 28px; padding: 0 9px; gap: 3px; font-size: 12.5px; border-radius: 7px 7px 0 0; }
-html:root[data-skin="tiny"] .jp-app:not([data-compact="true"]) .jp-filetab.is-active::after { left: 6px; right: 6px; height: 2px; }
-html:root[data-skin="tiny"] .jp-app:not([data-compact="true"]) .jp-filetab .jp-icon { width: 15px; height: 15px; }
-html:root[data-skin="tiny"] .jp-app:not([data-compact="true"]) .jp-filebar-actions { padding: 0 0 1px 2px; }
-html:root[data-skin="tiny"] .jp-app:not([data-compact="true"]) .jp-filetab-add { height: 28px; min-width: 32px; padding: 0 6px; }
-html:root[data-skin="tiny"] .jp-app:not([data-compact="true"]) .jp-filetab-add .jp-icon { width: 17px; height: 17px; }
-html:root[data-skin="tiny"] .jp-app:not([data-compact="true"]) .jp-main .jp-layoutbtn { width: 30px; height: 28px; margin: 0 2px 1px 0; }
-html:root[data-skin="tiny"] .jp-app:not([data-compact="true"]) .jp-layoutbtn .jp-icon { width: 16px; height: 16px; }
-html:root[data-skin="tiny"] .jp-app:not([data-compact="true"]) .jp-main .jp-badge { min-width: 15px; height: 15px; font-size: 10px; padding: 0 3px; }
-html:root[data-skin="tiny"] .jp-app:not([data-compact="true"]) .jp-side-switch { margin: 2px; padding: 1px; gap: 1px; border-radius: 7px; }
-html:root[data-skin="tiny"] .jp-app:not([data-compact="true"])[data-cols] .jp-side-switch button { min-height: 26px; padding: 1px 2px; font-size: 10.5px; border-radius: 6px; }
-html:root[data-skin="tiny"] .jp-app:not([data-compact="true"]) .jp-side-switch .jp-icon { width: 16px; height: 16px; }
-html:root[data-skin="tiny"] .jp-app:not([data-compact="true"]) .jp-side-switch .jp-badge { top: 0; }
-html:root[data-skin="tiny"] .jp-app:not([data-compact="true"]) .jp-panehead { min-height: 32px; padding-left: 6px; }
-html:root[data-skin="tiny"] .jp-app:not([data-compact="true"]) .jp-panehead-title { font-size: 11.5px; }
-html:root[data-skin="tiny"] .jp-app:not([data-compact="true"]) .jp-blocks-fold { width: 30px; height: 23px; margin: 0 4px; border-radius: 7px; }
-html:root[data-skin="tiny"] .jp-app:not([data-compact="true"]) .jp-blocks-fold .jp-icon { width: 15px; height: 15px; }
+html:root[data-tiny] .jp-app:not([data-compact="true"]) .jp-filetabs { padding: 3px 4px 0; gap: 2px; }
+html:root[data-tiny] .jp-app:not([data-compact="true"]) .jp-filetab { height: 28px; padding: 0 9px; gap: 3px; font-size: 12.5px; border-radius: 7px 7px 0 0; }
+html:root[data-tiny] .jp-app:not([data-compact="true"]) .jp-filetab.is-active::after { left: 6px; right: 6px; height: 2px; }
+html:root[data-tiny] .jp-app:not([data-compact="true"]) .jp-filetab .jp-icon { width: 15px; height: 15px; }
+html:root[data-tiny] .jp-app:not([data-compact="true"]) .jp-filebar-actions { padding: 0 0 1px 2px; }
+html:root[data-tiny] .jp-app:not([data-compact="true"]) .jp-filetab-add { height: 28px; min-width: 32px; padding: 0 6px; }
+html:root[data-tiny] .jp-app:not([data-compact="true"]) .jp-filetab-add .jp-icon { width: 17px; height: 17px; }
+html:root[data-tiny] .jp-app:not([data-compact="true"]) .jp-main .jp-layoutbtn { width: 30px; height: 28px; margin: 0 2px 1px 0; }
+html:root[data-tiny] .jp-app:not([data-compact="true"]) .jp-layoutbtn .jp-icon { width: 16px; height: 16px; }
+html:root[data-tiny] .jp-app:not([data-compact="true"]) .jp-main .jp-badge { min-width: 15px; height: 15px; font-size: 10px; padding: 0 3px; }
+html:root[data-tiny] .jp-app:not([data-compact="true"]) .jp-side-switch { margin: 2px; padding: 1px; gap: 1px; border-radius: 7px; }
+html:root[data-tiny] .jp-app:not([data-compact="true"])[data-cols] .jp-side-switch button { min-height: 26px; padding: 1px 2px; font-size: 10.5px; border-radius: 6px; }
+html:root[data-tiny] .jp-app:not([data-compact="true"]) .jp-side-switch .jp-icon { width: 16px; height: 16px; }
+html:root[data-tiny] .jp-app:not([data-compact="true"]) .jp-side-switch .jp-badge { top: 0; }
+html:root[data-tiny] .jp-app:not([data-compact="true"]) .jp-panehead { min-height: 32px; padding-left: 6px; }
+html:root[data-tiny] .jp-app:not([data-compact="true"]) .jp-panehead-title { font-size: 11.5px; }
+html:root[data-tiny] .jp-app:not([data-compact="true"]) .jp-blocks-fold { width: 30px; height: 23px; margin: 0 4px; border-radius: 7px; }
+html:root[data-tiny] .jp-app:not([data-compact="true"]) .jp-blocks-fold .jp-icon { width: 15px; height: 15px; }
 
 /* Bausteine */
-html:root[data-skin="tiny"] .jp-app:not([data-compact="true"]):not([data-btiny="true"]) .jp-blockpanel { padding: 2px 4px 6px; }
-html:root[data-skin="tiny"] .jp-app:not([data-compact="true"]):not([data-btiny="true"]) .jp-blockgroup h3 { margin: 6px 2px 2px; font-size: 9.5px; }
-html:root[data-skin="tiny"] .jp-app:not([data-compact="true"]):not([data-btiny="true"]) .jp-blockpanel .jp-blockgroup-items { gap: 2px; padding: 2px; border-radius: 8px; }
-html:root[data-skin="tiny"] .jp-app:not([data-compact="true"]):not([data-btiny="true"]) .jp-blockpanel button.jp-block { min-height: 28px; padding: 0 6px 0 2px; gap: 4px; font-size: 12.5px; border-radius: 6px; }
-html:root[data-skin="tiny"] .jp-app:not([data-compact="true"]):not([data-btiny="true"]) .jp-blockpanel .jp-block-label[data-alt] { font-size: 0; }
-html:root[data-skin="tiny"] .jp-app:not([data-compact="true"]):not([data-btiny="true"]) .jp-blockpanel .jp-block-label[data-alt]::before { font-size: 12.5px; }
-html:root[data-skin="tiny"] .jp-app:not([data-compact="true"]):not([data-btiny="true"]) .jp-blockpanel .jp-block-ico { font-size: 11px; width: 24px; }
-html:root[data-skin="tiny"] .jp-app:not([data-compact="true"]):not([data-btiny="true"]) .jp-blockpanel .jp-block-ico svg { width: 15px; height: 15px; }
+html:root[data-tiny] .jp-app:not([data-compact="true"]):not([data-btiny="true"]) .jp-blockpanel { padding: 2px 4px 6px; }
+html:root[data-tiny] .jp-app:not([data-compact="true"]):not([data-btiny="true"]) .jp-blockgroup h3 { margin: 6px 2px 2px; font-size: 9.5px; }
+html:root[data-tiny] .jp-app:not([data-compact="true"]):not([data-btiny="true"]) .jp-blockpanel .jp-blockgroup-items { gap: 2px; padding: 2px; border-radius: 8px; }
+html:root[data-tiny] .jp-app:not([data-compact="true"]):not([data-btiny="true"]) .jp-blockpanel button.jp-block { min-height: 28px; padding: 0 6px 0 2px; gap: 4px; font-size: 12.5px; border-radius: 6px; }
+html:root[data-tiny] .jp-app:not([data-compact="true"]):not([data-btiny="true"]) .jp-blockpanel .jp-block-label[data-alt] { font-size: 0; }
+html:root[data-tiny] .jp-app:not([data-compact="true"]):not([data-btiny="true"]) .jp-blockpanel .jp-block-label[data-alt]::before { font-size: 12.5px; }
+html:root[data-tiny] .jp-app:not([data-compact="true"]):not([data-btiny="true"]) .jp-blockpanel .jp-block-ico { font-size: 11px; width: 24px; }
+html:root[data-tiny] .jp-app:not([data-compact="true"]):not([data-btiny="true"]) .jp-blockpanel .jp-block-ico svg { width: 15px; height: 15px; }
 
 /* Hilfsleiste und (hochkant) Navigation unten */
-html:root[data-skin="tiny"] .jp-app .jp-keybar button, html:root[data-skin="tiny"] .jp-app .jp-keybar button.jp-block { min-width: 36px; min-height: 0; padding: 0 7px; font-size: 15px; border-radius: 7px; }
-html:root[data-skin="tiny"] .jp-keybar .jp-icon { width: 18px; height: 18px; }
-html:root[data-skin="tiny"] .jp-keybar-scroll, html:root[data-skin="tiny"] .jp-keybar-fixed { gap: 4px; }
-html:root[data-skin="tiny"] .jp-app .jp-bottomnav button { flex-direction: row; gap: 5px; font-size: 12.5px; }
-html:root[data-skin="tiny"] .jp-bottomnav .jp-icon { width: 18px; height: 18px; }
+html:root[data-tiny] .jp-app .jp-keybar button, html:root[data-tiny] .jp-app .jp-keybar button.jp-block { min-width: 36px; min-height: 0; padding: 0 7px; font-size: 15px; border-radius: 7px; }
+html:root[data-tiny] .jp-keybar .jp-icon { width: 18px; height: 18px; }
+html:root[data-tiny] .jp-keybar-scroll, html:root[data-tiny] .jp-keybar-fixed { gap: 4px; }
+html:root[data-tiny] .jp-app .jp-bottomnav button { flex-direction: row; gap: 5px; font-size: 12.5px; }
+html:root[data-tiny] .jp-bottomnav .jp-icon { width: 18px; height: 18px; }
 /* zugeklappte Bausteine, Lernpfad-Reiter (breit genug zum Antippen), iPhone */
-html:root[data-skin="tiny"] .jp-app:not([data-compact="true"])[data-btiny="true"] .jp-blockpanel button.jp-block { min-width: 36px; min-height: 30px; font-size: 13px; border-radius: 6px; }
-html:root[data-skin="tiny"] .jp-app:not([data-compact="true"])[data-btiny="true"] .jp-blockpanel .jp-blockgroup-items { gap: 2px; padding: 2px; border-radius: 8px; }
-html:root[data-skin="tiny"] .jp-app:not([data-compact="true"])[data-btiny="true"] .jp-blockpanel { padding: 2px 3px 6px; }
-html:root[data-skin="tiny"] .jp-app:not([data-compact="true"])[data-cols] .jp-side-switch .jp-lernpfad-tab { min-width: 42px; }
-html:root[data-skin="tiny"].phone .jp-app .jp-bottomnav button { gap: 3px; font-size: 11px; }
+html:root[data-tiny] .jp-app:not([data-compact="true"])[data-btiny="true"] .jp-blockpanel button.jp-block { min-width: 36px; min-height: 30px; font-size: 13px; border-radius: 6px; }
+html:root[data-tiny] .jp-app:not([data-compact="true"])[data-btiny="true"] .jp-blockpanel .jp-blockgroup-items { gap: 2px; padding: 2px; border-radius: 8px; }
+html:root[data-tiny] .jp-app:not([data-compact="true"])[data-btiny="true"] .jp-blockpanel { padding: 2px 3px 6px; }
+html:root[data-tiny] .jp-app:not([data-compact="true"])[data-cols] .jp-side-switch .jp-lernpfad-tab { min-width: 42px; }
+html:root[data-tiny].phone .jp-app .jp-bottomnav button { gap: 3px; font-size: 11px; }
 
 /* ---------- Farbige Blöcke { … } im Editor (BlockBackground.ts) ----------
    --g kommt von [data-group] (Gruppenfarben der Bausteine) und passt sich so jedem Theme an.

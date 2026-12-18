@@ -264,9 +264,11 @@ GNU GPL v3, wie die Online-IDE.
 - Theme-Auswahl: Reihenfolge Standard, Hund, Schaf, Flach, Hacker, Pink; nur Vorschaufelder ohne Titel (Name als
   Tooltip); Flach, Hacker und Pink mit dem Hacker-Symbol auf Weiß (blau, grün, pink). Hund und Schaf: Himmelsverlauf
   auch im Editor.
-- **Theme „Tiny“** (18.12.2026, zweites Feld der Auswahl): Farben und Schriften wie Standard, aber Kopfzeile 36, Dateireiter und
-  Bausteine 28, Hilfsleiste 40 px hoch, schmale Fugen – für kleine iPads. Menü und Dialoge bleiben normal groß, die Editor-Schrift
-  stellt man weiter im Menü ein. CSS am Ende von `jpad.css`; Höhe der Hilfsleiste immer über `--keybar-h`, Home-Balken über `--sa-home`.
+- **Schalter „Tiny“** (18.12.2026, Menü „Darstellung“ unter den Themes, `jpadblox.tiny`, `html[data-tiny]`): gilt für **jedes** Theme –
+  Farben und Schriften des Themes, aber Kopfzeile 36, Dateireiter und Bausteine 28, Hilfsleiste 40 px hoch, schmale Fugen. Ohne eigene
+  Wahl an auf Touch-Geräten mit kurzer Bildschirmseite unter 1000 px (alle iPads außer 13″, iPhones). Menü und Dialoge bleiben normal
+  groß, die Editor-Schrift stellt man weiter im Menü ein. Früher ein eigenes Theme „Tiny“: wer es gewählt hatte, bekommt Standard mit
+  Schalter an. CSS am Ende von `jpad.css`; Höhe der Hilfsleiste immer über `--keybar-h`, Home-Balken über `--sa-home`.
 - **Farbige Blöcke** (18.12.2026, `src/jpad/BlockBackground.ts`): Hinter jedem Block `{ … }` liegt im Editor ein abgerundetes Rechteck,
   verschachtelt ineinander. Farben je Tiefe reihum aus den Gruppenfarben der Bausteine (`--g`: Klassen, Daten, Ablauf), passen also zu
   jedem Theme. Eigene Ebene hinter dem Text (Textauswahl am iPad unberührt). Klammern in Texten/Kommentaren und Array-Werte zählen nicht;

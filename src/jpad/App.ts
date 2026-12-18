@@ -35,7 +35,7 @@ function isHelperMarker(m: monaco.editor.IMarker): boolean {
 type View = "code" | "lernpfad" | "output" | "variables" | "diagram" | "problems";
 type SideView = "lernpfad" | "output" | "variables" | "diagram" | "problems";
 type ThemeChoice = "auto" | "light" | "dark";
-type Skin = "default" | "flat" | "hacker" | "pink" | "hund" | "schaf" | "tiny";
+type Skin = "default" | "flat" | "hacker" | "pink" | "hund" | "schaf";
 
 /** Schriften der Spaß-Themes (nur online; ohne Netz greifen die Ersatzschriften). */
 function loadSkinFonts() {
@@ -70,7 +70,6 @@ function importableLernpfad(html: string | null | undefined): boolean {
 
 const SKINS: { id: string, label: string, icon: string, tip: string, bg: string, fg: string }[] = [
     { id: "default", label: "Standard", icon: "palette", tip: "Standard-Aussehen von JPad", bg: "#F3F5F9", fg: "#3157F5" },
-    { id: "tiny", label: "Tiny", icon: "tiny", tip: "Tiny: kleine Knöpfe, Reiter und Leisten – mehr Platz für den Code auf kleinen iPads", bg: "#F3F5F9", fg: "#3157F5" },
     { id: "hund", label: "Hund", icon: "dog", tip: "Hund: Farben des Demo-Lernpfads „Bello lernt Java“", bg: "#e5f3ea", fg: "#1f8a6a" },
     { id: "schaf", label: "Schaf", icon: "sheep", tip: "Schaf: Farben des Lernpfads „Der Schaf-Konstruktor“", bg: "#fdebdd", fg: "#e05d26" },
     { id: "flat", label: "Flach", icon: "hacker", tip: "Flaches Theme: klare Linien in Weiß und Blau", bg: "#FFFFFF", fg: "#0050F0" },
@@ -488,6 +487,10 @@ export class App {
                 <div class="jp-skin-picker" data-ref="skinPicker" role="group" aria-label="Theme">
                     ${SKINS.map(k => `<button data-skin-choice="${k.id}" data-tip="${k.tip}" aria-label="Theme ${k.label}" title="${k.label}" style="--sw-bg:${k.bg};--sw-fg:${k.fg}"><span class="jp-skin-swatch">${icon(k.icon)}</span></button>`).join("")}
                 </div>
+                <button class="jp-mirror-switch" data-ref="tinySwitch" role="switch" aria-checked="false"
+                    data-tip="Tiny: kleine Knöpfe, Reiter, Bausteine und Leisten – mehr Platz für den Code. Gilt für jedes Theme; auf kleinen iPads von Anfang an an">
+                    ${icon("tiny")}<span class="jp-mirror-text"><span>Tiny</span><small>Kleine Knöpfe – mehr Platz für den Code</small></span><span class="jp-switch-knob" aria-hidden="true"></span>
+                </button>
                 <button class="jp-mirror-switch" data-ref="mirrorSwitch" role="switch" aria-checked="false"
                     data-tip="Lefty (für Linkshänder): Bausteine am linken Rand, Code daneben, Lernpfad, Ausgabe und Diagramm rechts">
                     ${icon("mirror")}<span class="jp-mirror-text"><span>Lefty</span><small>Gespiegelt für Bedienung mit links</small></span><span class="jp-switch-knob" aria-hidden="true"></span>
@@ -648,6 +651,8 @@ export class App {
             b.addEventListener("click", () => this.setThemeChoice(<ThemeChoice>b.dataset.themeChoice)));
         this.el.mirrorSwitch.addEventListener("click", () => this.setMirror(!this.mirrored()));
         this.el.blockBgSwitch.addEventListener("click", () => this.setBlockBg(!this.blockBg()));
+        this.el.tinySwitch.addEventListener("click", () => this.setTiny(!this.tiny()));
+        this.applyTiny();
         this.setBlockBg(this.blockBg());
         this.root.dataset.mirror = String(this.mirrored());
         this.el.fontSmaller.addEventListener("click", () => this.changeFontSize(-1));
@@ -2474,9 +2479,37 @@ export class App {
     getSkin(): Skin {
         try {
             const s = localStorage.getItem("jpadblox.skin");
+            // früher Theme „Tiny“, jetzt Standard mit Schalter „Tiny“ (gilt für jedes Theme)
+            if (s == "tiny") {
+                if (localStorage.getItem("jpadblox.tiny") == null) localStorage.setItem("jpadblox.tiny", "1");
+                localStorage.setItem("jpadblox.skin", "default");
+                return "default";
+            }
             // früher „candy“ (Bonbon), jetzt das flache Theme
             return s == "candy" ? "flat" : SKINS.some(k => k.id == s) ? <Skin>s : "default";
         } catch (e) { return "default"; }
+    }
+
+    /** Schalter „Tiny“: kleine Knöpfe, Reiter, Bausteine und Leisten für jedes Theme. Ohne eigene Wahl an auf
+     *  Touch-Geräten mit kurzer Bildschirmseite unter 1000 px – also allen iPads außer 13″ (und iPhones). */
+    tiny(): boolean {
+        try {
+            this.getSkin(); // altes Theme „Tiny“ übernehmen
+            const v = localStorage.getItem("jpadblox.tiny");
+            if (v != null) return v == "1";
+        } catch (e) { }
+        return matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 1000;
+    }
+    setTiny(on: boolean) {
+        try { localStorage.setItem("jpadblox.tiny", on ? "1" : "0"); } catch (e) { }
+        this.applyTiny();
+        this.alignBulbSoon();
+        requestAnimationFrame(() => this.editor?.view.requestMeasure());
+    }
+    applyTiny() {
+        const on = this.tiny();
+        if (on) document.documentElement.dataset.tiny = "true"; else delete document.documentElement.dataset.tiny;
+        this.el.tinySwitch?.setAttribute("aria-checked", String(on));
     }
 
     setSkin(skin: Skin) {
@@ -2658,7 +2691,7 @@ export class App {
         if (skin == "default") delete document.documentElement.dataset.skin;
         else {
             document.documentElement.dataset.skin = skin;
-            if (skin != "tiny") loadSkinFonts();   // Tiny nutzt die Standard-Schriften
+            loadSkinFonts();
         }
         const eff = this.effectiveTheme();
         document.documentElement.dataset.effective = eff;
