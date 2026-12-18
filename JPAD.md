@@ -370,6 +370,10 @@ GNU GPL v3, wie die Online-IDE.
   JCode 2LA8U): Troedelvogel extends Vogel, dann ein gemischter Schwarm aus drei Vogel-Variablen (Vogel, Zickzackvogel,
   Troedelvogel) – ohne Arrays und ohne Random. Projekt enthält Vogel,
   Zickzackvogel und den Himmel im Hauptprogramm. Alle Start- und Lösungsstände beider Teile in JPad ausgeführt und geprüft.
+- **„Noch mehr Vererbung: Weihnachten in Gefahr!“** (`learn/10/JPad-Vererbung-Weihnachten.json`, JCode 2E3GQ;
+  `Lernpfad-Vererbung-Weihnachten.html`, JCode LN8HR): in probe gebaut (Unterricht, 45 min), unverändert aus dem probe-Export übernommen.
+  Vier Adventsstationen (Grundlagen bis Experte) am Nordpol: Flugrentier extends Rentier, Futtersack (hat-ein), Referenzen auf
+  gemeinsame Futtersäcke, Datenkapselung (auffuellen), Patenrentier. Projekt startet mit Hauptprogramm und Flugrentier-Gerüst.
 - **PathFinder auf b7c66f8** (11.12.2026, vorher 3013b9d vom 27.11.): Lernpfad-Editor in JPad mit allen neuen Gestaltungsmöglichkeiten
   (Stations-Deko, Kopfbild als Hintergrund …); `public/editor/jpad-plugin.js` an PathFinders Kopie `core/pfjpad.js` angeglichen
   (Bildgröße bei Programmier-Aufgaben, Hilfe im KI-Prompt nur mit JPad). Beide Dateien gleich halten.
