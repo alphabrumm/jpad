@@ -24,6 +24,7 @@ import spritesheetjson from '/assets/graphics/spritesheet.json.txt';
 import spritesheetpng from '/assets/graphics/spritesheet.png';
 import { PixiSpritesheetData } from "../client/spritemanager/PixiSpritesheetData.js";
 import { App } from "./App.js";
+import { pfPrefsStart } from "./PfPrefs.js";
 
 declare global {
     interface Window { MonacoEnvironment?: monaco.Environment | undefined; }
@@ -82,6 +83,7 @@ async function boot() {
         return;
     }
     loadSpritesheet();
+    await pfPrefsStart(); // eingebettet in pathfinder: Einstellungen von der Seite holen (Safari löscht sie sonst)
     try {
         await new App(root).start();
     } catch (e: any) {
