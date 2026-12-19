@@ -215,9 +215,29 @@ ${rightKeys}
             let lastOffset = -1, lastOpen: boolean | null = null, lastTouch = 0, timer: any;
             const simple = simpleKeyboardMode();
             document.documentElement.classList.toggle("kb-simple", simple);
+            /*
+             * Eingebettet (pathfinder/probe, ?pfapp): Im Rahmen sieht JPad die Bildschirmtastatur nicht – der eigene
+             * visualViewport bleibt gleich groß, Safari schiebt stattdessen die Seite drumherum hoch. Die Seite
+             * (pathfinder core/pfapp.js) misst deshalb selbst, schiebt sich zurück und meldet { action:'keyboard', offset }:
+             * so viele Pixel unten im Rahmen verdeckt die Tastatur. Solange eine Meldung da ist, gilt sie.
+             */
+            let hostOffset: number | null = null;
+            const embedded = (() => { try { return window.self !== window.top && new URLSearchParams(location.search).has("pfapp"); } catch (e) { return true; } })();
+            if (embedded) addEventListener("message", e => {
+                const d = e.data;
+                if (e.source !== window.parent || !d || d.type !== "pf-app" || d.action !== "keyboard") return;
+                const o = Number(d.offset);
+                if (!isFinite(o)) return;
+                hostOffset = Math.max(0, Math.min(Math.round(o), window.innerHeight));
+                update(true);
+                if (hostOffset > 0) {
+                    this.editor.view.requestMeasure();
+                    requestAnimationFrame(() => requestAnimationFrame(() => { if (this.editor.view.hasFocus) this.editor.revealCursorInside(); }));
+                }
+            });
             const update = (force = false) => {
                 clearTimeout(timer);
-                const offset = Math.max(0, Math.round(window.innerHeight - (vv.height + vv.offsetTop)));
+                const offset = hostOffset != null ? hostOffset : Math.max(0, Math.round(window.innerHeight - (vv.height + vv.offsetTop)));
                 const open = offset > 80;
                 if (simple) {
                     /*
