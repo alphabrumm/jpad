@@ -111,13 +111,16 @@ export const jpadPlugin = {
       label: b => b.title || 'die Programmier-Aufgabe',
       render(b, x) {
         const ok = x.prog.solved[b.id], fb = x.prog.quiz[b.id];
-        const buttons = (b.start ? `<button class="lp-btn alt" data-run="start">⤵ Startcode in JPad übernehmen</button>` : '')
+        // pathfinder-App (probe): JPad im eigenen Fenster – Startcode, eigener Stand und Prüfen laufen dort
+        const win = !x.host.lastRun && x.canApp?.('jpad') && !x.E();
+        const buttons = win ? `<button class="lp-btn${ok ? ' alt' : ''}" data-run="app">${ok ? 'In JPad ansehen' : x.prog.app?.[b.id] ? 'In JPad weiterarbeiten' : 'In JPad lösen'}</button>`
+          : (b.start ? `<button class="lp-btn alt" data-run="start">⤵ Startcode in JPad übernehmen</button>` : '')
           + (!x.E() && !ok ? `<button class="lp-btn alt" data-run="checklast">✓ Letzten Programmlauf prüfen</button>` : '');
         const parts = [];
         const nAlt = wantsOf(b).length - (b.expect ? 1 : 0);
         if (b.expect) parts.push(`Ausgabe ${{ gleich: 'genau', enthaelt: 'enthält wörtlich', tolerant: 'enthält (tolerant)' }[cmpOf(b)]} <code>${esc(b.expect.length > 60 ? b.expect.slice(0, 60) + '…' : b.expect)}</code>${nAlt > 0 ? ` oder ${nAlt} weitere` : ''}`);
         if ((b.needs || []).filter(Boolean).length) parts.push(`im Code: ${(b.needs || []).filter(Boolean).map(n => `<code>${esc(n)}</code>`).join(', ')}`);
-        const hint = parts.length ? `JPad prüft nach jedem Programmlauf: ${parts.join(' · ')}.` : '⚙ → erwartete Ausgabe oder Pflicht-Code eintragen';
+        const hint = parts.length ? `JPad prüft nach jedem Programmlauf: ${parts.join(' · ')}.` : win ? '' : '⚙ → erwartete Ausgabe oder Pflicht-Code eintragen';
         let h = x.taskCard(b, { buttons, hint, where: '☕ JPad' });
         if (b.start && x.E()) h = h.replace(/<\/div>$/, `<pre class="jp-start">${esc(b.start)}</pre></div>`);
         if (fb && !ok && !x.E()) h = h.replace(/<\/div>$/, `<div class="fb jp-fb">✗ ${esc(fb.msg)}</div></div>`);
@@ -140,6 +143,19 @@ export const jpadPlugin = {
       ],
       async run(a, b, x) {
         const h = x.host;
+        if (a === 'app') { // eigenes Fenster (pathfinder-App): eigener Stand, sonst Startcode; jeder Programmlauf wird sofort geprüft
+          const own = x.prog.app?.[b.id]?.files;
+          const files = own?.length ? own : b.start ? [{ name: 'Hauptprogramm', text: b.start }] : [];
+          await x.openApp({ b, app: 'jpad', files, onState: (st, M) => {
+            if (st.files?.length) x.keepApp(b.id, st.files);
+            if (!st.run) return;
+            if (x.prog.solved[b.id]) { M.appNote('✓ gelöst'); return; }
+            const r = checkRun(b, { ...st.run, files: st.files });
+            if (r.ok) { x.solve(b.id); M.appNote(x.doc.form === 'challenge' ? '✓ gelöst – weiter in der Challenge' : '✓ gelöst – weiter im Lernpfad'); }
+            else { x.prog.quiz[b.id] = { msg: r.msg }; x.prog.tries[b.id] = (x.prog.tries[b.id] || 0) + 1; M.appNote('✗ ' + r.msg); }
+          } });
+          return;
+        }
         if (a === 'start') { if (h.code) h.code(b.start); else navigator.clipboard?.writeText(b.start).then(() => x.toast('⧉ kopiert')); return; }
         if (a === 'checklast') {
           if (!h.lastRun) { x.toast('Prüfen geht nur in JPad.'); return; }
