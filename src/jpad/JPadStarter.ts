@@ -25,6 +25,7 @@ import spritesheetpng from '/assets/graphics/spritesheet.png';
 import { PixiSpritesheetData } from "../client/spritemanager/PixiSpritesheetData.js";
 import { App } from "./App.js";
 import { pfPrefsStart } from "./PfPrefs.js";
+import { pfChromeStart } from "./PfChrome.js";
 
 declare global {
     interface Window { MonacoEnvironment?: monaco.Environment | undefined; }
@@ -86,6 +87,7 @@ async function boot() {
     await pfPrefsStart(); // eingebettet in pathfinder: Einstellungen von der Seite holen (Safari löscht sie sonst)
     try {
         await new App(root).start();
+        pfChromeStart(); // eingebettet: Farbe der Kopfleiste an pathfinder melden (ein Band mit Statusleiste und App-Leiste)
     } catch (e: any) {
         console.error(e);
         root.removeAttribute("aria-busy");
