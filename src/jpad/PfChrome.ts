@@ -1,7 +1,8 @@
 /**
  * Eingebettet in pathfinder/probe (?pfapp): Farben der eigenen Kopfleiste an die Seite melden, damit Statusleisten-Streifen
  * und App-Leiste von pathfinder wie ein Band in derselben Farbe wirken – bei jedem Theme (hell, dunkel, Hacker, Pink …).
- *   App → Seite  { type:'pf-app', action:'chrome', bg:'rgb(…)', fg:'rgb(…)' }
+ *   App → Seite  { type:'pf-app', action:'chrome', bg:'rgb(…)', fg:'rgb(…)', btn:{ bg, fg, bd, bw, r, ff, fw } }
+ * btn = Aussehen des Knopfs „Schritt“ – pathfinder gibt „‹ zum Kurs“ damit den Stil des Themes.
  * beim Start und bei jedem Wechsel von Theme, Skin oder Systemdarstellung. Ohne ?pfapp tut das Modul nichts.
  * Dazu der freie Bereich der Kopfleiste (zwischen Menü-Knopf und Werkzeugen), in Pixeln des Rahmens:
  *   App → Seite  { type:'pf-app', action:'slots', top, h, left, right, w }
@@ -41,11 +42,17 @@ export function pfChromeStart() {
         const bar = document.querySelector(".jp-topbar");
         if (!bar) return;
         const bg = solid(bar), fg = getComputedStyle(bar).color;
-        const sl = slots(), key = bg + "|" + fg + "|" + JSON.stringify(sl);
+        const sb = document.querySelector(".jp-stepbtn") || document.querySelector(".jp-topbar .jp-iconbtn");
+        let btn: any = null;
+        if (sb) {
+            const c = getComputedStyle(sb);
+            btn = { bg: c.backgroundColor, fg: c.color, bd: c.borderTopColor, bw: c.borderTopWidth, r: c.borderTopLeftRadius, ff: c.fontFamily, fw: c.fontWeight };
+        }
+        const sl = slots(), key = bg + "|" + fg + "|" + JSON.stringify(sl) + JSON.stringify(btn);
         if (!bg || key == last) return;
         last = key;
         try {
-            window.parent.postMessage({ type: "pf-app", action: "chrome", bg, fg }, "*");
+            window.parent.postMessage({ type: "pf-app", action: "chrome", bg, fg, btn }, "*");
             if (sl) window.parent.postMessage({ type: "pf-app", action: "slots", ...sl }, "*");
         } catch (e) { }
     };
