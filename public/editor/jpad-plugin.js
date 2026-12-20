@@ -151,7 +151,7 @@ export const jpadPlugin = {
             if (!st.run) return;
             if (x.prog.solved[b.id]) { M.appNote('✓ gelöst'); return; }
             const r = checkRun(b, { ...st.run, files: st.files });
-            if (r.ok) { x.solve(b.id); M.appNote(x.doc.form === 'challenge' ? '✓ gelöst – weiter in der Challenge' : '✓ gelöst – weiter im Lernpfad'); }
+            if (r.ok) { x.solve(b.id); M.appNote('✓ gelöst'); }
             else { x.prog.quiz[b.id] = { msg: r.msg }; x.prog.tries[b.id] = (x.prog.tries[b.id] || 0) + 1; M.appNote('✗ ' + r.msg); }
           } });
           return;
