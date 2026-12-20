@@ -5,7 +5,7 @@
  * btn = Aussehen des Knopfs „Schritt“ – pathfinder gibt „‹ zum Kurs“ damit den Stil des Themes.
  * beim Start und bei jedem Wechsel von Theme, Skin oder Systemdarstellung. Ohne ?pfapp tut das Modul nichts.
  * Dazu der freie Bereich der Kopfleiste (zwischen Menü-Knopf und Werkzeugen), in Pixeln des Rahmens:
- *   App → Seite  { type:'pf-app', action:'slots', top, h, left, right, w }
+ *   App → Seite  { type:'pf-app', action:'slots', top, h, left, right, w, off }   (off: Menü offen → Leiste ausblenden)
  * Im Unterricht legt pathfinder dort „‹ Übersicht“ und Stand/Fortschritt hinein und spart seine eigene Zeile.
  */
 
@@ -29,7 +29,8 @@ function slots() {
         const b = vis(el); if (!b) continue;
         if (!after) left = Math.max(left, b.right); else right = Math.min(right, b.left);
     }
-    return { top: Math.round(r.top), h: Math.round(r.height), left: Math.round(left + 6), right: Math.round(right - 6), w: innerWidth };
+    const drawer = document.querySelector(".jp-drawer"), off = !!drawer && !drawer.hasAttribute("inert"); // Menü offen: Leiste von pathfinder ausblenden
+    return { top: Math.round(r.top), h: Math.round(r.height), left: Math.round(left + 6), right: Math.round(right - 6), w: innerWidth, off };
 }
 
 export function pfChromeStart() {
@@ -39,7 +40,9 @@ export function pfChromeStart() {
     let last = "", t: any = null;
     const send = () => {
         t = null;
-        const bar = document.querySelector(".jp-topbar");
+        const drawer = document.querySelector(".jp-drawer");
+    if (drawer) new MutationObserver(() => { clearTimeout(t); t = null; send(); }).observe(drawer, { attributes: true, attributeFilter: ["inert"] });
+    const bar = document.querySelector(".jp-topbar");
         if (!bar) return;
         const bg = solid(bar), fg = getComputedStyle(bar).color;
         const sb = document.querySelector(".jp-stepbtn") || document.querySelector(".jp-topbar .jp-iconbtn");
