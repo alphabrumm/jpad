@@ -507,7 +507,7 @@ html.phone .jp-topbar .jp-bulb, html.phone .jp-bulbgroup .jp-topbar-sep { displa
 }
 
 .jp-editor .cm-content { padding: 10px 0; caret-color: var(--accent); }
-.jp-editor .cm-line { padding: 0 14px 0 8px; }
+.jp-editor .cm-line { padding: 0 14px 0 6px; } /* links knapp: Rahmen der Blöcke brauchen 5 px (BlockBackground PAD_LEFT) */
 
 .jp-editor .cm-gutters {
     background: var(--surface);
@@ -517,7 +517,10 @@ html.phone .jp-topbar .jp-bulb, html.phone .jp-bulbgroup .jp-topbar-sep { displa
     opacity: 0.75;
 }
 
-.jp-editor .cm-lineNumbers .cm-gutterElement { padding: 0 6px 0 10px; min-width: 34px; }
+.jp-editor .cm-lineNumbers .cm-gutterElement { padding: 0 3px 0 8px; min-width: 30px; }
+/* Fehler/Warnung: Zeilennummer gefärbt statt eigener Spalte (TouchEditor lintLineField) */
+.jp-editor .cm-lineNumbers .cm-gutterElement.jp-ln-error { color: var(--danger); font-weight: 700; opacity: 1; }
+.jp-editor .cm-lineNumbers .cm-gutterElement.jp-ln-warn { color: var(--warn); font-weight: 700; }
 .jp-editor .jp-activeline { background: color-mix(in srgb, var(--accent) 6%, transparent); }
 .jp-editor .cm-activeLineGutter { background: transparent; color: var(--ink); font-weight: 600; }
 .jp-editor .cm-cursor { border-left: 2px solid var(--accent); }

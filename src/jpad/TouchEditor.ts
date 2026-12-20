@@ -2,14 +2,14 @@ import * as monaco from 'monaco-editor';
 import { EditorState, Extension, StateEffect, StateField, Compartment, Transaction, EditorSelection, Prec, ChangeDesc, countColumn, findColumn } from "@codemirror/state";
 import {
     EditorView, keymap, lineNumbers, highlightActiveLineGutter, Decoration, DecorationSet,
-    highlightSpecialChars, dropCursor, gutter, GutterMarker, layer, RectangleMarker, tooltips
+    highlightSpecialChars, dropCursor, gutter, GutterMarker, gutterLineClass, layer, RectangleMarker, tooltips
 } from "@codemirror/view";
 import { RangeSet } from "@codemirror/state";
 import { defaultKeymap, history, historyKeymap, indentWithTab, undo, redo, undoDepth, redoDepth, toggleComment, insertBlankLine, deleteLine, insertNewlineAndIndent } from "@codemirror/commands";
 import { java } from "@codemirror/lang-java";
 import { syntaxHighlighting, HighlightStyle, indentOnInput, bracketMatching, indentUnit, getIndentation, indentString } from "@codemirror/language";
 import { autocompletion, moveCompletionSelection, closeBrackets, closeBracketsKeymap, completionKeymap, startCompletion, acceptCompletion, completionStatus, hasNextSnippetField, nextSnippetField, clearSnippet } from "@codemirror/autocomplete";
-import { lintGutter, setDiagnostics, Diagnostic } from "@codemirror/lint";
+import { setDiagnostics, setDiagnosticsEffect, forEachDiagnostic, Diagnostic } from "@codemirror/lint";
 import { searchKeymap, highlightSelectionMatches } from "@codemirror/search";
 import { tags as t } from "@lezer/highlight";
 import { GUIFile } from "../client/workspace/File.js";
@@ -202,6 +202,24 @@ const commentField = StateField.define<RangeSet<GutterMarker>>({
 
 export type BreakpointMark = { line: number, active: boolean };
 const setBreakpoints = StateEffect.define<BreakpointMark[]>();
+
+/* Fehler und Warnungen färben die Zeilennummer statt einer eigenen Spalte (spart Breite neben dem Code, v. a. auf dem iPad) */
+const lnError = new class extends GutterMarker { elementClass = "jp-ln-error"; }();
+const lnWarn = new class extends GutterMarker { elementClass = "jp-ln-warn"; }();
+const lintLineField = StateField.define<RangeSet<GutterMarker>>({
+    create: () => RangeSet.empty,
+    update(value, tr) {
+        if (!tr.effects.some(e => e.is(setDiagnosticsEffect))) return value.map(tr.changes);
+        const worst = new Map<number, number>(); // Zeilenanfang → 2 Fehler, 1 Warnung
+        forEachDiagnostic(tr.state, (d, from) => {
+            const at = tr.state.doc.lineAt(Math.min(from, tr.state.doc.length)).from, lvl = d.severity == "error" ? 2 : d.severity == "warning" ? 1 : 0;
+            if (lvl > (worst.get(at) || 0)) worst.set(at, lvl);
+        });
+        return RangeSet.of([...worst].sort((a, b) => a[0] - b[0]).map(([at, l]) => (l == 2 ? lnError : lnWarn).range(at)));
+    },
+    provide: f => gutterLineClass.from(f)
+});
+const lintLineNumbers = lintLineField;
 
 const breakpointField = StateField.define<{ gutter: RangeSet<GutterMarker>, lines: DecorationSet }>({
     create: () => ({ gutter: RangeSet.empty, lines: Decoration.none }),
@@ -475,7 +493,7 @@ export class TouchEditor {
             highlightSelectionMatches(),
             java(),
             syntaxHighlighting(javaHighlight),
-            lintGutter(),
+            lintLineNumbers,
             lineMarkField,
             markLinesField,
             markRectField,
